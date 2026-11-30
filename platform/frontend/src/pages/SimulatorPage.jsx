@@ -11,6 +11,7 @@ import ScenarioCompare from "../components/ScenarioCompare.jsx";
 import ModelEvidence from "../components/ModelEvidence.jsx";
 import SimulatorMap, { SimulatorMapDetails, riskGrade } from "../components/SimulatorMap.jsx";
 import { RISK_GRADES } from "../lib/riskGrade.js";
+import { showDistributionChart } from "../lib/distributionChart.js";
 import InfoTip from "../components/InfoTip.jsx";
 import RiskSummary from "../components/RiskSummary.jsx";
 import SimulatorDock from "../components/SimulatorDock.jsx";
@@ -501,6 +502,8 @@ export default function SimulatorPage() {
   // 결과 표시 조건 — 실행 상태(조작)와 데이터 유무를 분리한다. 실행 버튼·단계 표시는 그대로 돈다.
   // 데모는 ① 요인분석 완료 후, 실데이터 ③·④는 ① 실행과 무관하게 시뮬레이션 결과로 판단한다.
   const resultsReady = demo && analysisDone;
+  // ③ 분포 그래프의 점은 공표 통계라 실데이터 모드에서도 같은 그래프를 그린다(데모는 ① 완료 뒤).
+  const distChartReady = showDistributionChart({ demo, analysisDone, data: appData });
   const recoReady = (!demo || analysisDone) && recommendation && !recoStale;
   // 관측 입력을 바꾼 뒤 재계산이 실패하면 이전 입력의 예측을 현재 값처럼 두지 않는다(계산 대기 중에는 그대로 둔다).
   const simShown = currentSimulation && (simSig === currentSig || !real.predictFailed) ? currentSimulation : null;
@@ -806,11 +809,11 @@ export default function SimulatorPage() {
           </Card>
 
           <Card title={<>지방소멸위험지수·인구 규모 분포<InfoTip text={RISK_INDEX_TIP} label="지방소멸위험지수 계산 방식 보기" /></>} icon="fa-braille" dataSource={cardSource} data-slot="sim.sim.distribution">
-            {/* 두 모드 같은 구조: 선택 지자체 공표 통계 요약 + 분포 그래프 자리(실데이터는 같은 자리에 행동 안내 한 줄) */}
+            {/* 두 모드 같은 구조: 선택 지자체 공표 통계 요약 + 분포 그래프(점 값이 공표 통계가 아니면 같은 자리에 행동 안내 한 줄) */}
             <div className="sim-dist-body">
               <RiskSummary region={currentRegion} />
-              <div className={`sim-dist-chart${demo && resultsReady ? " is-chart" : ""}`}>
-                {demo && resultsReady ? (
+              <div className={`sim-dist-chart${distChartReady ? " is-chart" : ""}`}>
+                {distChartReady ? (
                   <>
                     <p className="sr-only">
                       전국 인구감소 지역(회색 점) 분포 속 시범 분석 대상 지자체의 상대 위치. 파란 점이 현재 선택
