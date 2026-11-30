@@ -14,13 +14,19 @@ export function showDistributionChart({ demo, analysisDone, data, national }) {
   return regions.length > 0 && (national?.regions?.length ?? 0) > 0 && isSource(national?.basis) && regions.every((region) => isSource(region.basis));
 }
 
+// 시뮬레이션 지역 id → 행정구역 코드(시·군·구 5자리, national_regions.json의 code와 같음).
+// mock_data.json regions에 넣지 않는 까닭: 백엔드가 그 지역 객체 전체를 데모 데이터셋 해시로 쓴다.
+export const REGION_CODES = { namwon: "52190", shinan: "46910" };
+
 /**
- * 같은 목록에서 회색 점·파란 점·전체 수·순위를 함께 낸다(시뮬레이션 지역은 이름으로 한 번만 센다).
- * @param {object} national 전국 시·군·구 목록({ regions: [{ name, riskIndex, population }] })
- * @param {{ name: string, riskIndex: number, population: number }} current 시뮬레이션 지역
+ * 같은 목록에서 회색 점·파란 점·전체 수·순위를 함께 낸다.
+ * 시뮬레이션 지역은 행정구역 코드로 한 번만 센다(이름 표기가 달라도 같은 지역). 코드를 모를 때만 이름으로 맞춘다.
+ * @param {object} national 전국 시·군·구 목록({ regions: [{ code, name, riskIndex, population }] })
+ * @param {{ id?: string, code?: string, name: string, riskIndex: number, population: number }} current 시뮬레이션 지역
  */
 export function distributionPoints(national, current) {
-  const others = (national?.regions ?? []).filter((region) => region.name !== current.name);
+  const code = current.code ?? REGION_CODES[current.id];
+  const others = (national?.regions ?? []).filter((region) => (code ? region.code !== code : region.name !== current.name));
   const all = [...others, current];
   return {
     others,
