@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Line, Scatter } from "react-chartjs-2";
+import { Chart as ChartJS, LogarithmicScale } from "chart.js";
 import Card from "../components/Card.jsx";
 import PolicyRecommendation from "../components/PolicyRecommendation.jsx";
 import PipelineStepper from "../components/PipelineStepper.jsx";
@@ -11,7 +12,8 @@ import ScenarioCompare from "../components/ScenarioCompare.jsx";
 import ModelEvidence from "../components/ModelEvidence.jsx";
 import SimulatorMap, { SimulatorMapDetails, riskGrade } from "../components/SimulatorMap.jsx";
 import { RISK_GRADES } from "../lib/riskGrade.js";
-import { showDistributionChart } from "../lib/distributionChart.js";
+import { showDistributionChart, distributionPoints, populationTick } from "../lib/distributionChart.js";
+import nationalRegions from "../assets/national_regions.json";
 import InfoTip from "../components/InfoTip.jsx";
 import RiskSummary from "../components/RiskSummary.jsx";
 import SimulatorDock from "../components/SimulatorDock.jsx";
@@ -38,7 +40,10 @@ import {
 
 // ③ 분포 카드 ⓘ — 지방소멸위험지수 산식·등급 구간(riskGrade.js의 RISK_GRADES 값 그대로)·점 색의 뜻.
 const RISK_INDEX_TIP = `지방소멸위험지수 = 20~39세 여성 인구 ÷ 65세 이상 인구. 값이 낮을수록 소멸 위험이 큽니다. 등급: ${
-  RISK_GRADES.map((g) => `${g.label} ${g.rangeLabel}`).join(" · ")}. 점 색: 회색 인구감소 지역, 주황 시범 지자체, 파랑 선택 지자체.`;
+  RISK_GRADES.map((g) => `${g.label} ${g.rangeLabel}`).join(" · ")}. 점 색: 회색 전국 시·군·구, 파랑 시뮬레이션 지역.`;
+
+// ③ 분포 카드의 인구 축은 로그 눈금이다(전국 시·군·구 인구가 1만 미만부터 100만 이상까지 퍼져 있음).
+ChartJS.register(LogarithmicScale);
 
 // 실데이터 표시에서 관측 입력을 바꾼 뒤 시뮬레이션 추론(읽기 전용 계산)을 다시 부르기까지의 대기.
 const SIM_DEBOUNCE_MS = 500;
@@ -426,29 +431,29 @@ export default function SimulatorPage() {
   const growthPercent = (((finalPop - currentRegion.population) / currentRegion.population) * 100).toFixed(1);
   const growthClass = parseFloat(growthPercent) >= 0 ? "trend-up" : "trend-down";
 
+  // 점·전체 수·순위는 같은 전국 목록에서 계산한다(시뮬레이션 지역은 파란 점 1개로만).
+  const dist = useMemo(() => distributionPoints(nationalRegions, currentRegion), [currentRegion]);
   const scatterData = useMemo(
     () => ({
       datasets: [
         {
-          // 전국 인구감소 지역 분포 속에서 분석 대상의 상대 위치를 보여주는 배경 점
-          label: "인구감소 지역",
-          data: (appData.benchmark_regions ?? []).map((r) => ({ x: r.riskIndex, y: r.population, name: r.name })),
-          backgroundColor: "rgba(148, 163, 184, 0.55)",
-          pointRadius: 5,
-          pointHoverRadius: 8
+          // 전국 시·군·구 분포 속에서 시뮬레이션 지역의 상대 위치를 보여주는 배경 점
+          label: "전국 시·군·구",
+          data: dist.others.map((r) => ({ x: r.riskIndex, y: r.population, name: r.name })),
+          backgroundColor: "rgba(148, 163, 184, 0.45)",
+          pointRadius: 3,
+          pointHoverRadius: 6
         },
         {
-          label: "시범 지자체",
-          data: appData.regions.map((r) => ({ x: r.riskIndex, y: r.population, name: r.name })),
-          backgroundColor: appData.regions.map((r) =>
-            r.id === currentRegion.id ? "rgba(59, 130, 246, 1)" : "rgba(245, 158, 11, 0.7)"
-          ),
-          pointRadius: appData.regions.map((r) => (r.id === currentRegion.id ? 10 : 6)),
-          pointHoverRadius: 12
+          label: "시뮬레이션 지역",
+          data: [{ x: dist.current.riskIndex, y: dist.current.population, name: dist.current.name }],
+          backgroundColor: "rgba(59, 130, 246, 1)",
+          pointRadius: 8,
+          pointHoverRadius: 10
         }
       ]
     }),
-    [appData, currentRegion]
+    [dist]
   );
 
   const scatterOpts = {
@@ -462,23 +467,22 @@ export default function SimulatorPage() {
         ticks: { color: ct.tick }
       },
       y: {
+        type: "logarithmic",
         title: { display: true, text: "인구 규모(명)", color: ct.tick },
         grid: { color: ct.grid },
-        ticks: { color: ct.tick }
+        ticks: { color: ct.tick, callback: (value) => populationTick(value) }
       }
     },
     plugins: {
-      // 점 색의 뜻: 회색 = 인구감소 지역, 파랑 = 선택 지자체(두 번째 계열은 점마다 색이 달라 범례 색을 직접 정한다).
+      // 점 색의 뜻: 회색 = 전국 시·군·구, 파랑 = 시뮬레이션 지역(범례 점은 반투명 회색 대신 진한 색으로 직접 그린다).
       legend: {
         display: true,
         position: "bottom",
         labels: {
           color: ct.tick, boxWidth: 8, font: { size: 11 }, usePointStyle: true,
-          // 두 번째 계열은 시범 지자체(주황)와 선택 지자체(파랑)가 섞여 있어 범례는 점 색 세 개를 직접 그린다.
-          generateLabels: (chart) => [
-            ["인구감소 지역", "rgba(148, 163, 184, 0.8)", 0],
-            ["시범 지자체", "rgba(245, 158, 11, 0.8)", 1],
-            ["선택 지자체", "rgba(59, 130, 246, 1)", 1]
+          generateLabels: () => [
+            ["전국 시·군·구", "rgba(148, 163, 184, 0.8)", 0],
+            ["시뮬레이션 지역", "rgba(59, 130, 246, 1)", 1]
           ].map(([text, color, datasetIndex]) => ({ text, fillStyle: color, strokeStyle: color, pointStyle: "circle", datasetIndex, hidden: false, fontColor: ct.tick })),
         },
         onClick: () => {}
@@ -494,16 +498,13 @@ export default function SimulatorPage() {
   const filteredRegions = appData.regions.filter((r) =>
     r.name.toLowerCase().includes(searchText.trim().toLowerCase())
   );
-  const distributionRegions = [...(appData.benchmark_regions ?? []), ...appData.regions];
-  const riskRank = distributionRegions.filter((region) => region.riskIndex < currentRegion.riskIndex).length + 1;
-  const populationRank = distributionRegions.filter((region) => region.population > currentRegion.population).length + 1;
 
   const sim = currentRegion.case.simulation;
   // 결과 표시 조건 — 실행 상태(조작)와 데이터 유무를 분리한다. 실행 버튼·단계 표시는 그대로 돈다.
   // 데모는 ① 요인분석 완료 후, 실데이터 ③·④는 ① 실행과 무관하게 시뮬레이션 결과로 판단한다.
   const resultsReady = demo && analysisDone;
   // ③ 분포 그래프의 점은 공표 통계라 실데이터 모드에서도 같은 그래프를 그린다(데모는 ① 완료 뒤).
-  const distChartReady = showDistributionChart({ demo, analysisDone, data: appData });
+  const distChartReady = showDistributionChart({ demo, analysisDone, data: appData, national: nationalRegions });
   const recoReady = (!demo || analysisDone) && recommendation && !recoStale;
   // 관측 입력을 바꾼 뒤 재계산이 실패하면 이전 입력의 예측을 현재 값처럼 두지 않는다(계산 대기 중에는 그대로 둔다).
   const simShown = currentSimulation && (simSig === currentSig || !real.predictFailed) ? currentSimulation : null;
@@ -809,21 +810,20 @@ export default function SimulatorPage() {
           </Card>
 
           <Card title={<>지방소멸위험지수·인구 규모 분포<InfoTip text={RISK_INDEX_TIP} label="지방소멸위험지수 계산 방식 보기" /></>} icon="fa-braille" dataSource={cardSource} data-slot="sim.sim.distribution">
-            {/* 두 모드 같은 구조: 선택 지자체 공표 통계 요약 + 분포 그래프(점 값이 공표 통계가 아니면 같은 자리에 행동 안내 한 줄) */}
+            {/* 두 모드 같은 구조: 시뮬레이션 지역 공표 통계 요약 + 분포 그래프(점 값이 공표 통계가 아니면 같은 자리에 행동 안내 한 줄) */}
             <div className="sim-dist-body">
               <RiskSummary region={currentRegion} />
               <div className={`sim-dist-chart${distChartReady ? " is-chart" : ""}`}>
                 {distChartReady ? (
                   <>
                     <p className="sr-only">
-                      전국 인구감소 지역(회색 점) 분포 속 시범 분석 대상 지자체의 상대 위치. 파란 점이 현재 선택
-                      지자체입니다.
+                      전국 시·군·구(회색 점) 분포 속 시뮬레이션 지역의 상대 위치. 파란 점이 시뮬레이션 지역입니다.
                     </p>
                     <div className="sim-dist-canvas"><Scatter data={scatterData} options={scatterOpts} /></div>
                     <p className="chart-summary sr-only">
                       {currentRegion.name}은 지방소멸위험지수 {currentRegion.riskIndex}, 인구 {currentRegion.population.toLocaleString()}명입니다.
-                      비교 대상 {distributionRegions.length}곳 중 지수는 낮은 순 {riskRank}위(낮을수록 고위험), 인구는 큰 순 {populationRank}위입니다.
-                      회색은 전국 비교군, 주황은 분석 대상, 파랑은 현재 선택 지역입니다.
+                      전국 시·군·구 {dist.total}곳 중 지수는 낮은 순 {dist.riskRank}번째(낮을수록 고위험), 인구는 큰 순 {dist.populationRank}번째입니다.
+                      회색은 전국 시·군·구, 파랑은 시뮬레이션 지역입니다.
                     </p>
                   </>
                 ) : (
