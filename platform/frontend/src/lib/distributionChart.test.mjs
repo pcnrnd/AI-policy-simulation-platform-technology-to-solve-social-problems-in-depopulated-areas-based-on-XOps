@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { showDistributionChart, distributionPoints, populationTick } from "./distributionChart.js";
+import { showDistributionChart, distributionPoints, populationTick, REGION_CODES } from "./distributionChart.js";
 
 const readJson = (name) => JSON.parse(readFileSync(new URL(`../assets/${name}`, import.meta.url), "utf8"));
 const seed = readJson("mock_data.json");
@@ -36,9 +36,11 @@ for (const r of national.regions) {
   assert.ok(r.riskIndex > 0 && Number.isInteger(Math.round(r.riskIndex * 1000)), r.name);
   assert.ok(Number.isInteger(r.population) && r.population > 0, r.name);
 }
+assert.deepEqual(Object.keys(REGION_CODES).sort(), seed.regions.map((r) => r.id).sort());
 for (const region of seed.regions) {
-  const row = national.regions.find((r) => r.name === region.name);
+  const row = national.regions.find((r) => r.code === REGION_CODES[region.id]);
   assert.ok(row, `${region.name} 전국 목록에 있음`);
+  assert.equal(row.name, region.name);
   assert.equal(row.riskIndex, region.riskIndex);
   assert.equal(row.population, region.population);
 }
@@ -49,7 +51,7 @@ for (const region of [...seed.regions, ...seed.regions]) {
   const d = distributionPoints(national, region);
   assert.equal(d.total, total);
   assert.equal(d.others.length, total - 1);
-  assert.equal(d.others.some((r) => r.name === region.name), false);
+  assert.equal(d.others.some((r) => r.code === REGION_CODES[region.id]), false);
   assert.equal(d.current, region);
   // 순위는 같은 목록(회색 + 파랑)에서 계산
   const all = [...d.others, d.current];
@@ -57,6 +59,16 @@ for (const region of [...seed.regions, ...seed.regions]) {
   assert.equal(d.populationRank, all.filter((r) => r.population > region.population).length + 1);
   assert.ok(d.riskRank >= 1 && d.riskRank <= total && d.populationRank >= 1 && d.populationRank <= total);
 }
+// 이름 표기가 달라도 코드가 같으면 같은 지역: 파랑 1개, 회색 = 전체 − 1(예: 신안군의 2025년 이름)
+const renamed = { ...seed.regions.find((r) => r.id === "shinan"), name: "전라남도 신안군" };
+const byCode = distributionPoints(national, renamed);
+assert.deepEqual([byCode.total, byCode.others.length], [total, total - 1]);
+assert.equal(byCode.others.some((r) => r.code === "46910"), false);
+// 화면 순위 값: 남원 65·152번째, 신안 18·185번째(229곳)
+const ranks = (id) => { const d = distributionPoints(national, seed.regions.find((r) => r.id === id)); return [d.total, d.riskRank, d.populationRank]; };
+assert.deepEqual(ranks("namwon"), [229, 65, 152]);
+assert.deepEqual(ranks("shinan"), [229, 18, 185]);
+assert.deepEqual([byCode.riskRank, byCode.populationRank], [18, 185]);
 // 목록에 없는 지역도 파랑 1개로 더해 센다
 const outside = distributionPoints(nat, { name: "나", riskIndex: 0.1, population: 5000 });
 assert.deepEqual([outside.total, outside.others.length, outside.riskRank, outside.populationRank], [2, 1, 1, 2]);
