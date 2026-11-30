@@ -143,7 +143,15 @@ assert.match(page, /text: "인구 규모\(명\)"/);
 const tip = page.slice(page.indexOf("const RISK_INDEX_TIP"), page.indexOf("const SIM_DEBOUNCE_MS"));
 assert.match(tip, /20~39세 여성 인구 ÷ 65세 이상 인구/);
 assert.match(tip, /RISK_GRADES\.map\(\(g\) => `\$\{g\.label\} \$\{g\.rangeLabel\}`\)/);
-assert.match(tip, /회색 인구감소 지역, 주황 시범 지자체, 파랑 선택 지자체/);
+assert.match(tip, /점 색: 회색 전국 시·군·구, 파랑 시뮬레이션 지역\./);
 assert.doesNotMatch(tip, /정보원|연구원|통계청|국가데이터처|행정안전부/);
+// 점 분류 두 가지(회색 전국 시·군·구, 파랑 시뮬레이션 지역) — 도움말·범례·화면 읽기 글에 시범·실증 말 없음, 인구 축 로그 눈금.
+const legend = page.slice(page.indexOf("generateLabels"), page.indexOf("onClick: () => {}"));
+assert.match(legend, /\["전국 시·군·구", "rgba\(148, 163, 184, 0\.8\)", 0\],\s*\["시뮬레이션 지역", "rgba\(59, 130, 246, 1\)", 1\]\s*\]/);
+const distCard = page.slice(page.indexOf('data-slot="sim.sim.distribution"'), page.indexOf("{/* ── 시나리오 저장·비교 ── */}"));
+for (const part of [tip, legend, distCard]) assert.doesNotMatch(part, /시범|실증|주황/);
+assert.match(distCard, /전국 시·군·구 \{dist\.total\}곳 중 지수는 낮은 순 \{dist\.riskRank\}번째/);
+assert.match(page, /type: "logarithmic",\s*title: \{ display: true, text: "인구 규모\(명\)"/);
+assert.match(page, /ChartJS\.register\(LogarithmicScale\)/);
 
 console.log("recoStructure:전망 관측 8분기·앞 분기 채우기(데모만)·반영 후 = 반영 전 + 효과 추이·상세 두 칸·머리 숫자 한 번·칩·보고서 연계(0.95 제거)·화면 문구·기관명·개인정보 0·구역 4개 구조·선택 연동 PASS");
