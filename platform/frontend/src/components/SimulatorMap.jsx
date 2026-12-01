@@ -5,8 +5,8 @@ import TablePager, { usePager } from "./TablePager.jsx";
 import { buildRegionGrid, densityColor, DENSITY_LEGEND } from "../lib/geo.js";
 import { prefersReducedMotion } from "../lib/motion.js";
 import { RISK_GRADES, riskGrade } from "../lib/riskGrade.js";
-import { chosenOf, pctRange, shortName, stageText } from "../lib/recoText.js";
-import { ADDABLE_TYPES, facilityColor } from "../lib/facilityAdd.js";
+import { chosenOf, pctRange, shortName } from "../lib/recoText.js";
+import { ADDABLE_TYPES, addedPopupHtml, facilityColor, recoMarkerBorder, recoMarkerClick } from "../lib/facilityAdd.js";
 
 // 정책 시뮬레이터 STAGE ③ 공간정보 탐색 지도 — 플로팅 패널(검색·레이어·테마·범례)·출처·시설물/격자 상세.
 // 두 모드 모두 같은 지도·컨트롤을 두고, 예시 오버레이는 데모 표시에서만 레이어에 올린다.
@@ -85,9 +85,12 @@ function drawReco(map, layer, { items, selected, onPick }, regionName, showLabel
     const dir = free ?? (cls === "sel" ? LABEL_DIRS.find((d) => inside(labelBox(pt, px, w, d))) ?? "top" : null);
     if (dir) placed.push(labelBox(pt, px, w, dir));
     const tip = showLabels && dir ? `<div class="reco-tip ${dir}${cls === "sel" ? " sel" : ""}">${escapeHtml(text)}</div>` : "";
-    const icon = L.divIcon({ className: "", html: `<div class="reco-mk-wrap">${tip}<div class="reco-mk ${cls}" style="width:${px}px;height:${px}px">${it.rank}</div></div>`, iconSize: [px, px], iconAnchor: [px / 2, px / 2] });
+    // 추가 시설 순위 표식은 유형 색 테두리(같은 자리의 시설 층 표식을 덮으므로 누르면 그 3줄 팝업도 연다)
+    const border = recoMarkerBorder(it);
+    const ring = border ? `;border:3px solid ${border}` : "";
+    const icon = L.divIcon({ className: "", html: `<div class="reco-mk-wrap">${tip}<div class="reco-mk ${cls}" style="width:${px}px;height:${px}px${ring}">${it.rank}</div></div>`, iconSize: [px, px], iconAnchor: [px / 2, px / 2] });
     L.marker([it.facility.lat, it.facility.lng], { icon, keyboard: true, title: `${it.rank}순위 ${shortName(it, regionName)}`, zIndexOffset: cls === "sel" ? 1000 : 100 - it.rank * 10 })
-      .on("click", () => onPick(it.id))
+      .on("click", () => recoMarkerClick(it, { onPick, openPopup: (at, html) => L.popup().setLatLng(at).setContent(html).openOn(map) }))
       .addTo(layer);
   });
 }
@@ -203,13 +206,7 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
     added.filter(hasLocation).forEach((f) => {
       const fColor = facilityColor(f.type);
       L.circleMarker([f.lat, f.lng], { radius: 7, fillColor: "#ffffff", color: fColor, weight: 3, opacity: 1, fillOpacity: 1 })
-        .bindPopup(`
-        <div style="font-family: 'Inter', sans-serif;">
-          <h4 style="margin-bottom:6px; color:var(--text-primary);"><span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ffffff;border:2px solid ${fColor};margin-right:6px;"></span>${escapeHtml(f.name)}</h4>
-          <p style="font-size:12px; margin: 2px 0;">시설 유형: <strong>${escapeHtml(f.type)}</strong></p>
-          <p style="font-size:12px; margin: 2px 0;">${escapeHtml(stageText(f))}</p>
-        </div>
-      `)
+        .bindPopup(addedPopupHtml(f))
         .addTo(facilityLayer);
     });
 

@@ -6,8 +6,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { facilityRows, optionCandidates, scaleGrade } from "./facilityRecommendation.js";
 import {
-  ADDABLE_TYPES, ADD_LOCK_TEXT, FACILITY_TYPE_COLORS, SCALE_GRADES, addFacilityLock, addedFacility, defaultGrade,
-  facilityColor, pickableItems, recoSelectedOf
+  ADDABLE_TYPES, ADD_LOCK_TEXT, FACILITY_TYPE_COLORS, SCALE_GRADES, addFacilityLock, addedFacility, addedPopupHtml, defaultGrade,
+  facilityColor, pickableItems, recoMarkerBorder, recoMarkerClick, recoSelectedOf
 } from "./facilityAdd.js";
 import { CHART_ITEMS, overviewRows, stageWord } from "./recoText.js";
 import { RISK_GRADES } from "./riskGrade.js";
@@ -106,6 +106,28 @@ assert.ok(!/FACILITY_COLORS\s*=/.test(mapSource), "지도 안에 따로 둔 색�
 assert.ok(mapSource.includes("facilityColor("), "표식·범례가 공통 색 함수 사용");
 assert.ok(mapSource.includes("시설·추천 순위"), "레이어 체크 이름");
 assert.ok(!mapSource.includes("관리자에게") && !mapSource.includes("공개 지도 타일로 표시 중"), "지도 인증키 안내 문단 없음");
+
+// ── 지도 순위 표식: 추가 시설은 유형 색 테두리, 누르면 ④ 선택 + 3줄 팝업. 기존 시설은 선택만(바뀌지 않음) ──
+const addedRow = items.find((r) => r.facility.added);
+const seedRow = items.find((r) => !r.facility.added);
+assert.equal(recoMarkerBorder(addedRow), facilityColor(addedRow.type));
+assert.equal(recoMarkerBorder(seedRow), null);
+const clicks = (row) => {
+  const log = { picked: [], popups: [] };
+  recoMarkerClick(row, { onPick: (id) => log.picked.push(id), openPopup: (at, html) => log.popups.push({ at, html }) });
+  return log;
+};
+const onAdded = clicks(addedRow);
+assert.deepEqual(onAdded.picked, [addedRow.id]);
+assert.equal(onAdded.popups.length, 1);
+assert.deepEqual(onAdded.popups[0].at, [addedRow.facility.lat, addedRow.facility.lng]);
+assert.equal(onAdded.popups[0].html, addedPopupHtml(addedRow.facility));
+for (const text of [addedRow.facility.name, `시설 유형: <strong>${addedRow.type}</strong>`, "계획 · 소형"]) assert.ok(onAdded.popups[0].html.includes(text), text);
+assert.equal(addedPopupHtml({ ...addedRow.facility, name: "<b>" }).includes("<b>"), false, "이름 이스케이프");
+const onSeed = clicks(seedRow);
+assert.deepEqual(onSeed, { picked: [seedRow.id], popups: [] });
+assert.ok(mapSource.includes("recoMarkerClick(") && mapSource.includes("recoMarkerBorder("), "지도 순위 표식이 공통 함수 사용");
+assert.ok(mapSource.includes("addedPopupHtml("), "시설 층 팝업과 같은 마크업");
 
 // 지도 왼쪽 패널은 지도 안(아래 출처 아이콘 위)에 맞춘다 — 지도 높이 480px(1200px 이하)에서도 넘치지 않게.
 const css = read("styles", "simulator.css");

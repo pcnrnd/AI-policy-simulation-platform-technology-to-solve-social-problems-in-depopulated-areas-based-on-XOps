@@ -131,7 +131,7 @@ assert.equal(seed.regions.find((r) => r.id === "namwon").case.simulation.factors
 assert.match(page, /reco=\{\{ items: pickableItems\(recoItems\), selected: recoSelected, onPick: setRecoPick \}\}/); // 지도 추천 층(1~5순위 + 추가 시설)
 assert.match(page, /selected=\{recoSelected\}\s*onPick=\{setRecoPick\}/);
 const map = read("components", "SimulatorMap.jsx");
-assert.match(map, /\.on\("click", \(\) => onPick\(it\.id\)\)/);
+assert.match(map, /\.on\("click", \(\) => recoMarkerClick\(it, \{ onPick,/); // 누르면 ④ 선택(추가 시설은 팝업도, facilityAdd.test)
 assert.match(map, /사용률 \$\{it\.util\}% → \$\{pctRange\(c\.utilAfter\)\}/);
 assert.match(map, /OpenStreetMap/); // 좌표 출처는 접히는 ⓘ 안
 for (const f of ["reco/RecoResult.jsx", "reco/EffectOutlook.jsx", "reco/FacilityPlanTable.jsx"]) assert.match(read("components", ...f.split("/")), /onPick\(/, f);
