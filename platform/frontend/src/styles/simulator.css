@@ -37,6 +37,9 @@
   top: 14px;
   left: 14px;
   width: 220px;
+  /* 지도 안에 맞춘다 — 아래쪽은 왼쪽 아래 출처 아이콘(아래 10px + 높이 약 24px) 위에서 끝난다. */
+  max-height: calc(100% - 54px);
+  overflow-y: auto;
 }
 
 .map-float-search {
@@ -46,7 +49,7 @@
   background: var(--input-bg);
   border: 1px solid var(--border-control);
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 5px 10px;
   color: var(--text-muted);
 }
 .map-float-search:focus-within {
@@ -70,7 +73,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin: 12px 0 6px;
+  margin: 8px 0 4px;
 }
 
 .map-float-toggle {
@@ -79,7 +82,7 @@
   gap: 8px;
   font-size: 12px;
   color: var(--text-primary);
-  padding: 3px 0;
+  padding: 2px 0;
   cursor: pointer;
 }
 .map-float-toggle input {
@@ -128,7 +131,7 @@
 .map-float-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  gap: 4px 10px;
 }
 .map-float-legend .legend-item {
   display: inline-flex;

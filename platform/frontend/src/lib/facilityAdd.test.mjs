@@ -107,4 +107,10 @@ assert.ok(mapSource.includes("facilityColor("), "표식·범례가 공통 색 �
 assert.ok(mapSource.includes("시설·추천 순위"), "레이어 체크 이름");
 assert.ok(!mapSource.includes("관리자에게") && !mapSource.includes("공개 지도 타일로 표시 중"), "지도 인증키 안내 문단 없음");
 
+// 지도 왼쪽 패널은 지도 안(아래 출처 아이콘 위)에 맞춘다 — 지도 높이 480px(1200px 이하)에서도 넘치지 않게.
+const css = read("styles", "simulator.css");
+const panelRule = css.match(/\.map-float-tl\s*\{([^}]*)\}/)[1];
+assert.match(panelRule, /max-height:\s*calc\(100% - \d+px\)/, "패널 높이 상한");
+assert.match(panelRule, /overflow-y:\s*auto/);
+
 console.log("facilityAdd ok");
