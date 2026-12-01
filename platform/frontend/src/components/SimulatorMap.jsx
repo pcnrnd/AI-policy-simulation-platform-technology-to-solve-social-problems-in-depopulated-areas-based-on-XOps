@@ -6,6 +6,7 @@ import { buildRegionGrid, densityColor, DENSITY_LEGEND } from "../lib/geo.js";
 import { prefersReducedMotion } from "../lib/motion.js";
 import { RISK_GRADES, riskGrade } from "../lib/riskGrade.js";
 import { chosenOf, pctRange, shortName } from "../lib/recoText.js";
+import { ADDABLE_TYPES, addedPopupHtml, facilityColor, recoMarkerBorder, recoMarkerClick } from "../lib/facilityAdd.js";
 
 // 정책 시뮬레이터 STAGE ③ 공간정보 탐색 지도 — 플로팅 패널(검색·레이어·테마·범례)·출처·시설물/격자 상세.
 // 두 모드 모두 같은 지도·컨트롤을 두고, 예시 오버레이는 데모 표시에서만 레이어에 올린다.
@@ -15,6 +16,7 @@ import { chosenOf, pctRange, shortName } from "../lib/recoText.js";
 // 공개 서버 동작 확인: Base·white·midnight(라이브 타일 테스트). gray는 키 필요, Satellite는 라벨 없어 제외.
 const VWORLD_KEY = import.meta.env.VITE_VWORLD_KEY;
 // 지도 시설물은 위치 자료가 있는 시설만(마커·목록 같은 기준).
+const NO_ADDED = [];
 const hasLocation = (f) => Number.isFinite(f.lat) && Number.isFinite(f.lng);
 const vworldUrl = (layer) =>
   VWORLD_KEY
@@ -83,9 +85,12 @@ function drawReco(map, layer, { items, selected, onPick }, regionName, showLabel
     const dir = free ?? (cls === "sel" ? LABEL_DIRS.find((d) => inside(labelBox(pt, px, w, d))) ?? "top" : null);
     if (dir) placed.push(labelBox(pt, px, w, dir));
     const tip = showLabels && dir ? `<div class="reco-tip ${dir}${cls === "sel" ? " sel" : ""}">${escapeHtml(text)}</div>` : "";
-    const icon = L.divIcon({ className: "", html: `<div class="reco-mk-wrap">${tip}<div class="reco-mk ${cls}" style="width:${px}px;height:${px}px">${it.rank}</div></div>`, iconSize: [px, px], iconAnchor: [px / 2, px / 2] });
+    // 추가 시설 순위 표식은 유형 색 테두리(같은 자리의 시설 층 표식을 덮으므로 누르면 그 3줄 팝업도 연다)
+    const border = recoMarkerBorder(it);
+    const ring = border ? `;border:3px solid ${border}` : "";
+    const icon = L.divIcon({ className: "", html: `<div class="reco-mk-wrap">${tip}<div class="reco-mk ${cls}" style="width:${px}px;height:${px}px${ring}">${it.rank}</div></div>`, iconSize: [px, px], iconAnchor: [px / 2, px / 2] });
     L.marker([it.facility.lat, it.facility.lng], { icon, keyboard: true, title: `${it.rank}순위 ${shortName(it, regionName)}`, zIndexOffset: cls === "sel" ? 1000 : 100 - it.rank * 10 })
-      .on("click", () => onPick(it.id))
+      .on("click", () => recoMarkerClick(it, { onPick, openPopup: (at, html) => L.popup().setLatLng(at).setContent(html).openOn(map) }))
       .addTo(layer);
   });
 }
@@ -95,9 +100,12 @@ function drawReco(map, layer, { items, selected, onPick }, regionName, showLabel
  *   searchText: string, onSearch: Function, overlayNote: string|null, resizeKey: string,
  *   reco?: { items: object[], selected: object|null, onPick: Function } }} props
  * overlayNote: 예시 오버레이가 없을 때 플로팅 패널 안내. resizeKey: 바뀌면 지도 크기를 다시 계산한다.
- * reco: ④ 추천 사업(1~5순위)과 고른 사업 — 시설 층에 추천 표시를 그리고, 누르면 ④가 함께 바뀐다.
+ * reco: ④ 추천 사업(1~5순위·추가 시설)과 고른 사업 — 시설 층에 추천 표시를 그리고, 누르면 ④가 함께 바뀐다.
+ * added: ③ 시설 추가로 넣은 계획 시설(데모 표시만). picking이면 지도를 누르거나 Enter(지도 가운데)로 onPickLocation({ lat, lng }),
+ * draftAt: 고른 위치의 임시 표식.
  */
-export default function SimulatorMap({ appData, currentRegion, setCurrentRegion, allowSeed, searchText, onSearch, overlayNote, resizeKey, reco = null }) {
+export default function SimulatorMap({ appData, currentRegion, setCurrentRegion, allowSeed, searchText, onSearch, overlayNote, resizeKey, reco = null,
+  added = NO_ADDED, picking = false, draftAt = null, onPickLocation }) {
   const [layerVis, setLayerVis] = useState({ markers: true, grid: true, facilities: true, labels: true });
   // 지도 베이스 테마 (한글 지명을 제공하는 VWorld 타일)
   const [mapTheme, setMapTheme] = useState(DEFAULT_THEME_ID);
@@ -109,6 +117,7 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
   const gridLayerRef = useRef(null);
   const facilityLayerRef = useRef(null);
   const recoLayerRef = useRef(null);
+  const draftLayerRef = useRef(null);
   const recoViewRef = useRef({ regionId: null, sizeKey: "", ids: "", selectedId: null });
 
   // 지도 1회 초기화 — 줌 컨트롤은 우하단, 레이어 토글은 커스텀 플로팅 패널이 담당
@@ -128,11 +137,14 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
     const gridLayer = L.layerGroup();
     const facilityLayer = L.layerGroup();
     const recoLayer = L.layerGroup();
+    const draftLayer = L.layerGroup();
 
     markerLayer.addTo(map);
     gridLayer.addTo(map);
     facilityLayer.addTo(map);
     recoLayer.addTo(map);
+    draftLayer.addTo(map);
+    draftLayerRef.current = draftLayer;
     markerLayerRef.current = markerLayer;
     gridLayerRef.current = gridLayer;
     facilityLayerRef.current = facilityLayer;
@@ -149,6 +161,7 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
       gridLayerRef.current = null;
       facilityLayerRef.current = null;
       recoLayerRef.current = null;
+      draftLayerRef.current = null;
     };
     // 지도 인스턴스는 마운트 1회만 만든다 — 피처는 아래 적재 effect가 따로 채운다.
     // (지도를 다시 만들면 베이스 타일·레이어 토글 상태를 다시 맞춰야 해서 깨지기 쉽다.)
@@ -168,15 +181,9 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
     facilityLayer.clearLayers();
     if (!allowSeed) return;
 
-    // 시설물 공간정보 표시 — 정주여건·스마트팜 시설의 위치와 데이터를 표출 (레이어 적층)
-    const FACILITY_COLORS = {
-      스마트팜: "#10b981",
-      임대주택: "#3b82f6",
-      신재생: "#f59e0b",
-      정원수: "#22d3ee"
-    };
+    // 시설물 공간정보 표시 — 정주여건·스마트팜 시설의 위치와 데이터를 표출 (레이어 적층). 색은 범례와 같은 시설 유형 색.
     (appData.facilities ?? []).filter(hasLocation).forEach((f) => {
-      const fColor = FACILITY_COLORS[f.type] ?? "#94a3b8";
+      const fColor = facilityColor(f.type);
       const fMarker = L.circleMarker([f.lat, f.lng], {
         radius: 6,
         fillColor: fColor,
@@ -194,6 +201,13 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
         </div>
       `);
       fMarker.addTo(facilityLayer);
+    });
+    // 추가 시설 — 흰 바탕 + 유형 색 굵은 테두리(같은 팝업 마크업)
+    added.filter(hasLocation).forEach((f) => {
+      const fColor = facilityColor(f.type);
+      L.circleMarker([f.lat, f.lng], { radius: 7, fillColor: "#ffffff", color: fColor, weight: 3, opacity: 1, fillOpacity: 1 })
+        .bindPopup(addedPopupHtml(f))
+        .addTo(facilityLayer);
     });
 
     appData.regions.forEach((region) => {
@@ -233,7 +247,36 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
       });
     });
 
-  }, [appData, setCurrentRegion, allowSeed]);
+  }, [appData, setCurrentRegion, allowSeed, added]);
+
+  // 위치 선택 — 지도를 누르거나, 지도에 초점을 두고 Enter(지도 가운데). 선택하는 동안 십자 커서·팝업 닫기.
+  const pickRef = useRef(onPickLocation);
+  pickRef.current = onPickLocation;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !picking) return undefined;
+    const container = map.getContainer();
+    const pick = (latlng) => { map.closePopup(); pickRef.current?.({ lat: latlng.lat, lng: latlng.lng }); };
+    const onClick = (e) => pick(e.latlng);
+    const onKey = (e) => { if (e.key === "Enter" && e.target === container) { e.preventDefault(); pick(map.getCenter()); } };
+    map.closePopup();
+    container.classList.add("is-picking");
+    map.on("click", onClick);
+    container.addEventListener("keydown", onKey);
+    return () => {
+      container.classList.remove("is-picking");
+      map.off("click", onClick);
+      container.removeEventListener("keydown", onKey);
+    };
+  }, [picking]);
+
+  // 고른 위치의 임시 표식(추가 전)
+  useEffect(() => {
+    const layer = draftLayerRef.current;
+    if (!layer) return;
+    layer.clearLayers();
+    if (draftAt) L.circleMarker([draftAt.lat, draftAt.lng], { radius: 8, color: "#ffffff", weight: 2, dashArray: "3 3", fillOpacity: 0, interactive: false }).addTo(layer);
+  }, [draftAt]);
 
   // 베이스 테마 전환 — 기존 타일 제거 후 신규 타일 추가(오버레이는 별도 pane이라 위 유지)
   useEffect(() => {
@@ -334,6 +377,7 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
           : `현재 선택 지역은 ${currentRegion.name}입니다. ${overlayNote ?? ""}`}
         위험등급 마커 {layerVis.markers ? "표시" : "숨김"}, 인구밀도 격자 {layerVis.grid ? "표시" : "숨김"},
         시설물 {layerVis.facilities ? "표시" : "숨김"} 상태입니다. 지역은 오른쪽 지자체 목록에서 키보드로 선택할 수 있습니다.
+        {picking ? " 시설 위치 선택 중입니다. 화살표로 지도를 옮긴 뒤 Enter를 누르면 지도 가운데가 선택됩니다." : ""}
       </p>
       {/* 플로팅: 검색 + 레이어 + 범례 */}
       <div className="map-float map-float-tl">
@@ -371,7 +415,7 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
             checked={layerVis.facilities}
             onChange={(e) => setLayerVis((v) => ({ ...v, facilities: e.target.checked }))}
           />
-          추천 시설
+          시설·추천 순위
         </label>
         <label className="map-float-toggle">
           <input
@@ -395,12 +439,6 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
             </button>
           ))}
         </div>
-        {!VWORLD_KEY && (
-          <p className="map-theme-note">
-            공개 지도 타일로 표시 중입니다(모든 테마 한글 지명). 회색 테마가 필요하면 관리자에게 지도 인증키
-            설정을 요청하세요.
-          </p>
-        )}
 
         <div className="map-float-section-label">소멸위험지수</div>
         <div className="map-float-legend" aria-label="소멸위험지수 등급 범례">
@@ -416,6 +454,20 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
         <div className="map-float-legend" aria-label="추천 시설 표시 크기 범례">
           <span className="legend-item"><span className="reco-legend-dot" style={{ width: 12, height: 12 }} aria-hidden="true"></span>작음</span>
           <span className="legend-item"><span className="reco-legend-dot" style={{ width: 22, height: 22 }} aria-hidden="true"></span>큼</span>
+        </div>
+
+        <div className="map-float-section-label">시설 유형</div>
+        <div className="map-float-legend" aria-label="시설 유형 범례">
+          {ADDABLE_TYPES.map((type) => (
+            <span key={type} className="legend-item">
+              <span className="legend-swatch is-round" style={{ backgroundColor: facilityColor(type) }} aria-hidden="true"></span>
+              {type}
+            </span>
+          ))}
+          <span className="legend-item">
+            <span className="legend-swatch is-round is-added" aria-hidden="true"></span>
+            추가 시설
+          </span>
         </div>
 
         <div className="map-float-section-label">인구밀도(㎢당)</div>

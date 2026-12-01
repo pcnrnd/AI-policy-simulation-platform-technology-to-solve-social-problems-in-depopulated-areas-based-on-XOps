@@ -148,6 +148,8 @@ export function AppStateProvider({ children }) {
   const updateSimulatorRun = useCallback((regionId, patch) => {
     setSimulatorRuns((runs) => ({ ...runs, [regionId]: { ...runs[regionId], ...patch } }));
   }, []);
+  // ③ 시설 추가로 넣은 계획 시설 — 이번 세션 동안 지역 구분 없이 한 목록(region_id로 지역을 가린다). 탭을 오가도 남는다.
+  const [addedFacilities, setAddedFacilities] = useState([]);
   // ④ [보고서로 보내기]로 넘긴 고른 사업 — 지역별 최근 한 건(시행계획 중점과제·기금 투자계획 사업). 리포팅이 읽는다.
   const [reportHandoffs, setReportHandoffs] = useState({});
   const sendToReport = useCallback((handoff) => {
@@ -694,6 +696,8 @@ export function AppStateProvider({ children }) {
     setBudgetTotal,
     simulatorRuns,
     updateSimulatorRun,
+    addedFacilities,
+    setAddedFacilities,
     reportHandoffs,
     sendToReport,
     driftInjected,
