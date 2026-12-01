@@ -143,6 +143,19 @@
   border-radius: 2px;
   display: inline-block;
 }
+.map-float-legend .legend-swatch.is-round {
+  border-radius: 50%;
+}
+/* 추가 시설 — 지도 표식과 같은 흰 바탕 + 테두리 */
+.map-float-legend .legend-swatch.is-added {
+  background: #ffffff;
+  border: 2px solid var(--text-secondary);
+}
+/* ③ 시설 추가 위치 선택 중 */
+#map.is-picking,
+#map.is-picking .leaflet-interactive {
+  cursor: crosshair;
+}
 
 /* 우측 독 */
 .sim-dock {
@@ -187,6 +200,68 @@
   font-size: 12px;
   color: var(--text-secondary);
   margin-bottom: 14px;
+}
+
+/* ③ 시설 추가 묶음 — 유형·규모 두 칸, 위치 선택·추가 두 단추, 추가한 시설 목록 */
+.sim-add-fields,
+.sim-add-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sim-add-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.sim-add-fields select {
+  width: 100%;
+}
+.sim-add-actions .btn {
+  padding: 8px 10px;
+  font-size: 12px;
+  justify-content: center;
+}
+.sim-add-actions + .sim-dock-hint {
+  margin: 8px 0 0;
+}
+.sim-add-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sim-add-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sim-add-name {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--text-primary);
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+.sim-add-name[aria-pressed="true"] {
+  border-color: var(--accent-blue);
+}
+.sim-add-rank {
+  color: var(--text-secondary);
+}
+.sim-add-list .sim-add-remove {
+  padding: 6px 10px;
+  font-size: 12px;
 }
 
 /* 변수 그룹 구분 라벨 (제약요소 / 예산 배분 / 시설 조절변수) */

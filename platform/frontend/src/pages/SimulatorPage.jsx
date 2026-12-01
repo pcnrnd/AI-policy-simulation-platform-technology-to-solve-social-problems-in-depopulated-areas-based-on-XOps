@@ -27,7 +27,8 @@ import { useForecastCompare } from "../hooks/useForecastCompare.js";
 import { usePublicTrends, useRegionStay } from "../hooks/usePublicTrends.js";
 import { getScrollBehavior } from "../lib/motion.js";
 import { facilityRows, recoControlSig, unlinkedControlNote, withRegionStay } from "../lib/facilityRecommendation.js";
-import { CHART_ITEMS, GUIDE, reportHandoffOf, shortName } from "../lib/recoText.js";
+import { GUIDE, reportHandoffOf, shortName } from "../lib/recoText.js";
+import { ADDABLE_TYPES, SCALE_GRADES, addFacilityLock, addedFacility, defaultGrade, pickableItems, recoSelectedOf } from "../lib/facilityAdd.js";
 import { YEAR_LABELS, computeTrends, budgetToFactor, controlBoostOf, ANALYSIS_STEPS } from "../lib/simulation.js";
 import { instanceLabel } from "../lib/modelops.js";
 import {
@@ -81,7 +82,8 @@ export default function SimulatorPage() {
   const {
     appData, currentRegion, setCurrentRegion,
     welfareWeight, setWelfareWeight, industryWeight, setIndustryWeight, housingWeight, setHousingWeight,
-    budgetTotal, setBudgetTotal, addConsoleLog, navigateToTab, mockDataVisible, simulatorRuns, updateSimulatorRun, sendToReport
+    budgetTotal, setBudgetTotal, addConsoleLog, navigateToTab, mockDataVisible, simulatorRuns, updateSimulatorRun, sendToReport,
+    addedFacilities, setAddedFacilities
   } = useAppState();
   const ct = useChartTheme();
   const demo = mockDataVisible;
@@ -168,8 +170,10 @@ export default function SimulatorPage() {
 
   // 정책 추천(실행 버튼으로 도출) 상태 — 시설 추천 행({ items }). 실데이터는 시설 대장이 없어 도출하지 않는다(같은 자리에 행동 안내).
   const [recommendation, setRecommendation] = useState(null);
-  // ④ 고른 사업 — 지도·추천 지수 차트·칩·표가 같은 값을 바꾼다(없거나 1~5순위 밖이면 1순위).
+  // ④ 고른 사업 — 지도·추천 지수 차트·칩·표가 같은 값을 바꾼다(없거나 1~5순위 밖이면 1순위, ③에서 추가한 시설은 순위와 무관).
   const [recoPick, setRecoPick] = useState(null);
+  // ③ 시설 추가 입력 — 유형·규모(null이면 유형별 기본)·지도에서 고른 위치·위치 선택 중 여부.
+  const [addDraft, setAddDraft] = useState({ type: ADDABLE_TYPES[0], grade: null, at: null, picking: false });
   const [recoSig, setRecoSig] = useState("");
   const controlSig = controls.map((c) => `${c.key}:${controlValues[c.key] ?? c.default}`).join(",");
   const contextKey = inferenceContextKey({ mode, region: currentRegion.id, target: factorTarget, dong: demo ? "" : dong,
@@ -191,7 +195,7 @@ export default function SimulatorPage() {
   const recoContext = { objective: currentRegion.case?.simulation?.objective ?? "", budgetTotal,
     policyWeights: { welfare: welfareWeight, industry: industryWeight, housing: housingWeight } };
   const deriveFacilities = (region) => ({
-    items: facilityRows(region.id, appData.facilities, controls, controlValues, withRegionStay(appData.conversion, region.id, region.id === currentRegion.id ? regionStay : null), recoContext)
+    items: facilityRows(region.id, [...appData.facilities, ...addedFacilities], controls, controlValues, withRegionStay(appData.conversion, region.id, region.id === currentRegion.id ? regionStay : null), recoContext)
   });
   // 자동 계산은 ① 완료 시점의 입력(공표 통계 도착 포함)으로 추천을 도출한다.
   const deriveNow = useRef(null);
@@ -229,6 +233,7 @@ export default function SimulatorPage() {
     setRecommendation(null);
     setRecoSig("");
     setRecoPick(null);
+    setAddDraft((d) => ({ ...d, at: null, picking: false }));
     // real.revision: 활성 버전이 바뀌거나(409) 다시 확인해 입력을 다시 읽으면 이전 결과를 비운다.
   }, [demo, currentRegion.id, target, dong, real.revision]);
 
@@ -374,9 +379,27 @@ export default function SimulatorPage() {
   // ④ 추천 행·고른 사업 — 데모만 행이 있고 ③ 설정을 바꾸면 바로 다시 계산한다. 실데이터는 시설 대장이 없어 같은 자리에 행동 안내.
   const recoLive = useMemo(() => (demo && analysisDone && recommendation ? deriveFacilities(currentRegion).items : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ③ 설정과 추천 도출 시점이 바뀔 때만 다시 계산한다
-    [demo, analysisDone, recommendation, currentRegion, controlValues, regionStay, budgetTotal, welfareWeight, industryWeight, housingWeight]);
+    [demo, analysisDone, recommendation, currentRegion, controlValues, regionStay, budgetTotal, welfareWeight, industryWeight, housingWeight, addedFacilities]);
   const recoItems = recoLive;
-  const recoSelected = recoItems.slice(0, CHART_ITEMS).find((it) => it.id === recoPick) ?? recoItems[0] ?? null;
+  const recoSelected = recoSelectedOf(recoItems, recoPick);
+
+  // ③ 시설 추가 — 데모 표시에서만 추가·계산한다(실데이터 표시는 같은 자리 잠금 안내). 추가하면 ④ 고른 사업이 그 시설로 바뀐다.
+  const addLock = addFacilityLock(demo);
+  const addRules = appData.conversion?.synthetic?.rules;
+  const addGrade = addDraft.grade ?? defaultGrade(addDraft.type, addRules);
+  const addedHere = demo ? addedFacilities.filter((f) => f.region_id === currentRegion.id) : [];
+  const handleAddFacility = () => {
+    if (addLock || !addDraft.at || !addRules) return;
+    const facility = addedFacility({ type: addDraft.type, grade: addGrade, ...addDraft.at, regionId: currentRegion.id, existing: addedFacilities }, addRules);
+    setAddedFacilities((list) => [...list, facility]);
+    setRecoPick(facility.id);
+    setAddDraft((d) => ({ ...d, at: null, picking: false }));
+    addConsoleLog(`INFO: ${currentRegion.name} 시설 추가 — ${facility.name}`);
+  };
+  const handleRemoveFacility = (id) => {
+    setAddedFacilities((list) => list.filter((f) => f.id !== id));
+    if (recoPick === id) setRecoPick(null);
+  };
   const recoGuide = !demo ? GUIDE.registry : GUIDE.derive;
   // ③ 10년 예측 ↔ ④ 효과: 고른 사업의 정주 효과(도입 곡선 → 해마다)를 정책 적용 선에 더한다(고른 사업 반영분).
   const recoAdd = YEAR_LABELS.map((_, t) => recoSelected?.forecast?.settlePath[Math.min(4 * (t + 1), recoSelected.forecast.settlePath.length - 1)] ?? 0);
@@ -703,7 +726,11 @@ export default function SimulatorPage() {
             onSearch={setSearchText}
             overlayNote={null}
             resizeKey={`${openStages["stage-sim"]}|${analysisStatus}`}
-            reco={{ items: recoItems.slice(0, CHART_ITEMS), selected: recoSelected, onPick: setRecoPick }}
+            reco={{ items: pickableItems(recoItems), selected: recoSelected, onPick: setRecoPick }}
+            added={addedFacilities}
+            picking={!addLock && addDraft.picking}
+            draftAt={addLock ? null : addDraft.at}
+            onPickLocation={(at) => setAddDraft((d) => ({ ...d, at, picking: false }))}
           />
           <SimulatorDock
             regions={filteredRegions}
@@ -740,6 +767,16 @@ export default function SimulatorPage() {
             notReadyText={demo && !analysisDone ? "STAGE ① 요인분석 실행 후 추천을 도출할 수 있습니다." : null}
             stale={recoStale}
             controlNote={controlNote}
+            facilityAdd={{
+              lockText: addLock, types: ADDABLE_TYPES, grades: SCALE_GRADES, type: addDraft.type, grade: addGrade,
+              onType: (type) => setAddDraft((d) => ({ ...d, type, grade: null })),
+              onGrade: (grade) => setAddDraft((d) => ({ ...d, grade })),
+              picking: !addLock && addDraft.picking,
+              onTogglePick: () => setAddDraft((d) => ({ ...d, picking: !d.picking })),
+              located: Boolean(addDraft.at), onAdd: handleAddFacility,
+              items: addedHere.map((f) => ({ id: f.id, name: f.name, rank: recoItems.find((it) => it.id === f.id)?.rank ?? null })),
+              selectedId: recoSelected?.id ?? null, onOpen: setRecoPick, onRemove: handleRemoveFacility
+            }}
           />
         </div>
 

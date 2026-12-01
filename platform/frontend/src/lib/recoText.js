@@ -13,6 +13,8 @@ export const GUIDE = {
 
 const num = (v) => Number(v).toLocaleString("ko-KR");
 const isSource = (basis) => typeof basis === "string" && basis.startsWith("source");
+// 사용자가 ③ 시설 추가로 넣은 값(계획 단계·지도 위치·규모 등급)도 그대로 보인다.
+const isShown = (basis) => isSource(basis) || basis === "user";
 const STAGE_WORD = { 운영: "운영 중", 조성: "조성 중", 계획: "계획" };
 
 export const chosenOf = (item) => item?.options?.find((o) => o.chosen) ?? null;
@@ -24,7 +26,7 @@ export const businessName = (item, regionName) => {
   const c = chosenOf(item);
   return c ? `${shortName(item, regionName)} → ${noReview(c.text)}` : item.name;
 };
-export const stageWord = (f) => (isSource(f.basis?.stage) && f.stage ? STAGE_WORD[f.stage] ?? f.stage : "");
+export const stageWord = (f) => (isShown(f.basis?.stage) && f.stage ? STAGE_WORD[f.stage] ?? f.stage : "");
 
 /** 운영 현황 — 운영 단계와 출처 규모(수용·호수·연면적·월평균 입장). */
 export function stageText(f) {
@@ -36,9 +38,10 @@ export function stageText(f) {
   if (Number.isFinite(f.supply_units) && isSource(f.basis?.supply_units)) scale.push(`${num(f.supply_units)}호`);
   if (Number.isFinite(f.scale_area_m2) && isSource(f.basis?.scale_area_m2)) scale.push(`연면적 ${num(f.scale_area_m2)}㎡`);
   if (Number.isFinite(f.visitors_monthly) && isSource(f.basis?.visitors_monthly)) scale.push(`2025년 월평균 입장 ${num(f.visitors_monthly)}명`);
+  if (f.basis?.scale_area_m2 === "user" && f.scale_grade) scale.push(f.scale_grade);
   return [stageWord(f), ...scale].filter(Boolean).join(" · ");
 }
-export const locationText = (f) => (f.address && isSource(f.basis?.address) ? f.address : "");
+export const locationText = (f) => (f.address && isShown(f.basis?.address) ? f.address : "");
 
 export const pctRange = (r) => (r.low === r.high ? `${r.low}%` : `${r.low}~${r.high}%`);
 const eok = (v) => (v < 10 ? v.toFixed(1) : String(Math.round(v)));

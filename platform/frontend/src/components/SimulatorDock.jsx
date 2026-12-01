@@ -15,6 +15,7 @@ import TablePager, { usePager } from "./TablePager.jsx";
  *   recommendDisabled: boolean, notReadyText: string|null, stale: boolean, controlNote?: string|null }} props
  * regionInfo(region) → { chip: { label, style } | null, meta: string }
  * controlNote: 추천에 반영되지 않는 조절변수를 바꿨을 때의 행동 안내 — 재도출 안내와 같은 자리(재도출 안내가 우선).
+ * facilityAdd: ③ 시설 추가 묶음(FacilityAdd 속성) — 조절변수 아래, 초기화·추천 도출 버튼 위.
  */
 export default function SimulatorDock({
   regions,
@@ -37,7 +38,8 @@ export default function SimulatorDock({
   recommendDisabled,
   notReadyText,
   stale,
-  controlNote = null
+  controlNote = null,
+  facilityAdd
 }) {
   const locked = Boolean(fixed.lockText);
   const regionList = usePager(regions, undefined, searchText);
@@ -126,6 +128,8 @@ export default function SimulatorDock({
           ))}
         </div>
 
+        <FacilityAdd {...facilityAdd} />
+
         <div data-slot="sim.dock.actions">
           <button
             type="button"
@@ -209,6 +213,63 @@ function Slider({ label, value, onChange, min = 0, max = 100, step = 1, unit = "
         // 실데이터 입력은 소수 단위가 있어 Number 로 읽는다(정수 슬라이더도 그대로 정수).
         onChange={(e) => { if (!locked) onChange(Number(e.target.value)); }}
       />
+    </div>
+  );
+}
+
+/**
+ * 시설 추가 — 유형·규모 선택 → 지도에서 위치 선택 → 추가. 추가한 시설은 이름을 누르면 ④ 결과가 그 시설로 바뀐다.
+ * lockText가 있으면(실데이터 표시) 같은 자리에서 선택 칸·단추를 잠그고 안내 한 줄을 둔다.
+ * @param {{ lockText: string|null, types: string[], grades: string[], type: string, grade: string, onType: Function, onGrade: Function,
+ *   picking: boolean, onTogglePick: Function, located: boolean, onAdd: Function,
+ *   items: { id: string, name: string, rank: number|null }[], selectedId: string|null, onOpen: Function, onRemove: Function }} props
+ */
+function FacilityAdd({ lockText, types, grades, type, grade, onType, onGrade, picking, onTogglePick, located, onAdd, items, selectedId, onOpen, onRemove }) {
+  const locked = Boolean(lockText);
+  const addTitle = locked ? lockText : !located ? "지도에서 위치를 선택하세요." : undefined;
+  return (
+    <div data-slot="sim.dock.facility-add">
+      <div className="sim-var-group-label">
+        <i className="fa-solid fa-map-pin" aria-hidden="true"></i> 시설 추가
+      </div>
+      {locked && <p className="sim-dock-hint">{lockText}</p>}
+      <div className="sim-add-fields">
+        <label className="sim-dock-hint">유형
+          <select aria-label="추가할 시설 유형" value={type} aria-disabled={locked || undefined} title={locked ? lockText : undefined}
+            onChange={(e) => { if (!locked) onType(e.target.value); }}>
+            {types.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className="sim-dock-hint">규모
+          <select aria-label="추가할 시설 규모" value={grade} aria-disabled={locked || undefined} title={locked ? lockText : undefined}
+            onChange={(e) => { if (!locked) onGrade(e.target.value); }}>
+            {grades.map((g) => <option key={g} value={g}>{g}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="sim-add-actions">
+        <button type="button" className="btn btn-secondary" aria-pressed={picking} aria-disabled={locked || undefined}
+          title={locked ? lockText : undefined} onClick={() => { if (!locked) onTogglePick(); }}>
+          <i className="fa-solid fa-crosshairs" aria-hidden="true"></i> 지도에서 위치 선택
+        </button>
+        <button type="button" className="btn btn-primary" aria-disabled={Boolean(addTitle) || undefined} title={addTitle}
+          onClick={() => { if (!addTitle) onAdd(); }}>
+          <i className="fa-solid fa-plus" aria-hidden="true"></i> 추가
+        </button>
+      </div>
+      {!locked && !located && <p className="sim-dock-hint" role="status">지도에서 위치를 선택하세요.</p>}
+      {items.length > 0 && (
+        <ul className="sim-add-list">
+          {items.map((it) => (
+            <li key={it.id}>
+              <button type="button" className="sim-add-name" aria-pressed={it.id === selectedId} onClick={() => onOpen(it.id)}>
+                {it.name}{Number.isFinite(it.rank) ? <span className="sim-add-rank">{it.rank}순위</span> : null}
+              </button>
+              <button type="button" className="btn btn-secondary sim-add-remove" aria-label={`${it.name} 삭제`} onClick={() => onRemove(it.id)}>삭제</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

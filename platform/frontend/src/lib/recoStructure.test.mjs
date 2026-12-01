@@ -119,16 +119,16 @@ const slots = ["sim.report.result", "sim.report.outlook", "sim.report.charts", "
 for (const slot of slots) assert.equal(componentSrc.split(`data-slot="${slot}"`).length - 1, 1, slot);
 for (const title of ["추천 결과", "정책 효과 전망", "세부 비교", "보고서로 보내기"]) assert.ok(componentSrc.includes(`title="${title}"`), title);
 const page = read("pages", "SimulatorPage.jsx");
-// 데모 ④는 ③ 설정(목적함수·총 예산·정책 강조·시설 변수)이 바뀌면 바로 다시 계산, 실데이터는 시설 대장이 없어 빈 행(결정 72).
+// 데모 ④는 ③ 설정(목적함수·총 예산·정책 강조·시설 변수·추가 시설)이 바뀌면 바로 다시 계산, 실데이터는 시설 대장이 없어 빈 행(결정 72).
 assert.match(page, /const recoLive = useMemo\(\(\) => \(demo && analysisDone && recommendation \? deriveFacilities\(currentRegion\)\.items : \[\]\),/);
-assert.match(page, /\[demo, analysisDone, recommendation, currentRegion, controlValues, regionStay, budgetTotal, welfareWeight, industryWeight, housingWeight\]/);
+assert.match(page, /\[demo, analysisDone, recommendation, currentRegion, controlValues, regionStay, budgetTotal, welfareWeight, industryWeight, housingWeight, addedFacilities\]/);
 assert.match(page, /const recoContext = \{ objective: currentRegion\.case\?\.simulation\?\.objective \?\? "", budgetTotal,\s*policyWeights: \{ welfare: welfareWeight, industry: industryWeight, housing: housingWeight \} \};/);
 // ③ 10년 예측 ↔ ④: 정책 적용 선 = ③ 정책 계산 + 고른 사업 정주 효과(도입 곡선), 카드에 "고른 사업 반영분".
 assert.match(page, /const simTrend = useMemo\(\(\) => policyTrend\.map\(\(v, t\) => v \+ recoAdd\[t\]\)/);
 assert.match(page, /recoSelected\?\.forecast\?\.settlePath\[Math\.min\(4 \* \(t \+ 1\)/);
 assert.match(page, />고른 사업 반영분</);
 assert.equal(seed.regions.find((r) => r.id === "namwon").case.simulation.factors.supply, "전환 가능 시설 수용 규모");
-assert.match(page, /reco=\{\{ items: recoItems\.slice\(0, CHART_ITEMS\), selected: recoSelected, onPick: setRecoPick \}\}/); // 지도 추천 층
+assert.match(page, /reco=\{\{ items: pickableItems\(recoItems\), selected: recoSelected, onPick: setRecoPick \}\}/); // 지도 추천 층(1~5순위 + 추가 시설)
 assert.match(page, /selected=\{recoSelected\}\s*onPick=\{setRecoPick\}/);
 const map = read("components", "SimulatorMap.jsx");
 assert.match(map, /\.on\("click", \(\) => onPick\(it\.id\)\)/);
