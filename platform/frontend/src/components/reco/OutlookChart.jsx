@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ChartEmptyNote } from "../PendingData.jsx";
+import { axisLabelSlots } from "../../lib/recoOutlook.js";
 
 const H = 150, L = 46, R = 14, T = 20, B = 22;
 const BLUE = "var(--accent-blue)";
@@ -64,8 +65,8 @@ export default function OutlookChart({ chart, guide }) {
             <text x={L - 6} y={y(v) + 3.5} textAnchor="end" fontSize="10.5" fill="var(--text-muted)">{`${+v.toFixed(2)}만`}</text>
           </g>
         ))}
-        {[[0, "start"], [cur, "middle"], [n - 1, "end"]].map(([i, a]) => (
-          <text key={i} x={x(i)} y={H - 6} textAnchor={a} fontSize="10.5" fill="var(--text-secondary)">{labels[i]}</text>
+        {axisLabelSlots(labels, cur, x).map((s) => (
+          <text key={s.i} x={s.x} y={H - 6} textAnchor={s.anchor} fontSize="10.5" fill="var(--text-secondary)">{labels[s.i]}</text>
         ))}
         {reflect && <polygon points={[...up, ...down].map((pt) => pt.map((c) => c.toFixed(1)).join(",")).join(" ")} fill="rgba(var(--accent-blue-rgb), 0.22)" />}
         <line x1={x(cur)} x2={x(cur)} y1={T - 6} y2={H - B} stroke="var(--text-muted)" strokeOpacity="0.5" strokeDasharray="2 3" />

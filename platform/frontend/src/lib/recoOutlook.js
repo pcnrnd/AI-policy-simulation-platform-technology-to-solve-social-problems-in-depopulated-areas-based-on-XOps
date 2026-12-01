@@ -40,6 +40,28 @@ function backcast(points, need) {
 }
 
 /**
+ * 가로축 이름표 자리 — 시작·현재·끝 세 개. 시작은 왼쪽 끝, 끝은 오른쪽 끝에 붙이고,
+ * 현재는 구분선 가운데에 두되 두 이름표와 겹치면 둘 사이 빈 칸 안으로 옮긴다(관측 분기가 적을 때).
+ * 빈 칸이 모자라면 현재 이름표는 그리지 않는다. 분기 값·구분선 위치는 바꾸지 않는다.
+ * @param {string[]} labels 분기 이름표 전체
+ * @param {number} cur 현재 분기의 자리 번호
+ * @param {(i: number) => number} x 자리 번호 → 가로 좌표
+ * @param {number} charPx 글자 하나의 가로 폭 추정값(px)
+ * @param {number} gap 이름표 사이 최소 간격(px)
+ * @returns {{ i: number, x: number, anchor: "start" | "middle" | "end" }[]}
+ */
+export function axisLabelSlots(labels, cur, x, charPx = 7.5, gap = 6) {
+  const last = labels.length - 1;
+  const width = (i) => labels[i].length * charPx;
+  const slots = [{ i: 0, x: x(0), anchor: "start" }, { i: last, x: x(last), anchor: "end" }];
+  if (cur <= 0 || cur >= last) return slots;
+  const from = x(0) + width(0) + gap + width(cur) / 2;
+  const to = x(last) - width(last) - gap - width(cur) / 2;
+  if (from > to) return slots;
+  return [slots[0], { i: cur, x: Math.min(Math.max(x(cur), from), to), anchor: "middle" }, slots[1]];
+}
+
+/**
  * 고른 사업과 관계없는 전망 바탕 — 관측 분기·반영 전 전망. 공표 통계가 없으면 null.
  * @param {{ population: { unit: string, points: object[] } | null } | null} trends usePublicTrends 결과
  * @param {{ backcast: boolean }} opts 데모 표시만 true(앞 분기 합성)
