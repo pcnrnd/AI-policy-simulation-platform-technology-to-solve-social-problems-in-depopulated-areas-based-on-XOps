@@ -39,6 +39,17 @@ export function scenarioFacilities(base, added, conversions) {
 /** 아직 전환하지 않은 기존 시설(전환 대상 목록). */
 export const convertTargets = (base, conversions) => base.filter((f) => !conversions.some((c) => c.from === f.id));
 
+/** 전환할 수 있는 새 유형 — 고른 시설의 지금 유형은 뺀다(같은 유형 전환은 지표를 바꾸지 않고 후보만 없앤다). */
+export const convertTypes = (types, facility) => types.filter((t) => t !== facility?.type);
+
+/** 전환 후보가 없을 때 할 일 안내(후보가 있으면 없음). */
+export function convertHint(targets, conversions) {
+  if (targets.length) return undefined;
+  return conversions.length
+    ? "되돌리기를 누르면 그 시설을 다시 전환할 수 있습니다."
+    : "기존 시설이 있는 지역을 고르면 전환할 수 있습니다.";
+}
+
 const hasLocation = (f) => Number.isFinite(f?.lat) && Number.isFinite(f?.lng);
 
 /**
@@ -70,9 +81,23 @@ export function accessSummary(cells, facilities, radiusKm, type) {
   };
 }
 
-const fmtPop = (v) => `${Math.round(v).toLocaleString("ko-KR")}명`;
-const fmtCells = (v) => `${v}칸`;
-const fmtKm = (v) => (v === null ? "미산정" : `${v.toFixed(1)}km`);
+/** 격자를 아직 받지 못했거나 경계 조회에 실패한 상태 — 세 지표 모두 미산정(0과 구별). */
+const UNCOMPUTED = Object.freeze({ outsidePop: null, shortageIds: [], shortageCells: null, meanKm: null });
+
+/**
+ * 처음과 지금 — cells가 null이면(격자 준비 전·조회 실패) 계산하지 않고 미산정, 계산을 마친 경우에만 0이 보인다.
+ * @param {object[] | null} cells 고른 지역의 경계 격자
+ */
+export function accessCompare(cells, base, now, radiusKm, type) {
+  const before = cells ? accessSummary(cells, base, radiusKm, type) : UNCOMPUTED;
+  const after = cells ? accessSummary(cells, now, radiusKm, type) : UNCOMPUTED;
+  return { after, rows: compareRows(before, after, radiusKm) };
+}
+
+const UNKNOWN = "미산정";
+const fmtPop = (v) => (v === null ? UNKNOWN : `${Math.round(v).toLocaleString("ko-KR")}명`);
+const fmtCells = (v) => (v === null ? UNKNOWN : `${v}칸`);
+const fmtKm = (v) => (v === null ? UNKNOWN : `${v.toFixed(1)}km`);
 
 /** 처음과 지금 비교 행 — 이름·두 값·표시 함수. */
 export function compareRows(before, after, radiusKm) {

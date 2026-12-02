@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  ANALYSIS_ALL, MIN_TARGET_POP, accessSummary, compareRows, convertTargets, distanceKm, radiusKmOf, scenarioFacilities
+  ANALYSIS_ALL, MIN_TARGET_POP, accessCompare, accessSummary, compareRows, convertHint, convertTargets, convertTypes, distanceKm,
+  radiusKmOf, scenarioFacilities
 } from "./accessGap.js";
 
 // 거리: 위도 평균 코사인 보정 평면 근사(SW 프로그램 spatial.js와 같은 식)
@@ -83,7 +84,6 @@ assert.match(dock, /--accent-teal|is-now/);
 assert.doesNotMatch(dock, /demo \?|mockDataVisible/, "독은 모드에 따라 구조를 나누지 않는다");
 assert.match(map, /부족 격자/);
 assert.match(map, /layerVis\.gap/);
-assert.match(page, /accessSummary\(/);
 
 // ── 처음과 지금 표 폭: 묶음 전체 폭을 쓰고 6자리 인구·거리 값이 두 열에서 겹치지 않는다(v1.10 촬영 보정 2) ──
 // ⑦-3 예측 비교 카드의 `.sim-compare`(2칸 grid)와 이름이 겹쳐 표가 한 칸(144px)에 갇혔다 — 묶음은 자기 이름만 쓴다.
@@ -109,4 +109,37 @@ const widest = [compareRows({ outsidePop: 123456, shortageCells: 123, meanKm: 12
 assert.deepEqual(widest, ["123,456명", "123칸", "123.4km"], "숫자 형식은 그대로");
 assert.ok(Math.abs(textWidth("53,962명") - 55.125) < 1, "촬영 측정값과 식이 맞는다");
 for (const text of widest) assert.ok(textWidth(text) < valueCol, `${text}(${textWidth(text)}px)가 값 칸 ${valueCol}px 안에 든다`);
-console.log("accessGap: 거리·기준 거리·판정 경계값·미산정·추가·전환·되돌리기·비교 행·화면 연결·표 폭 PASS");
+// ── 격자 준비 전·경계 조회 실패: 세 지표 모두 미산정, 계산을 마친 경우에만 0(v1.10 최종 검증 3) ──
+const pending = accessCompare(null, region, scenarioFacilities(region, added, conv), 3, ANALYSIS_ALL);
+assert.deepEqual(pending.rows.map((r) => [r.text(r.before), r.text(r.after)]), [["미산정", "미산정"], ["미산정", "미산정"], ["미산정", "미산정"]]);
+assert.deepEqual(pending.after.shortageIds, [], "준비 전에는 부족 격자 층도 비운다");
+const near = [cell("N1", 1, 30), cell("N2", 2, 40)];
+const ready = accessCompare(near, region, region, 3, ANALYSIS_ALL);
+assert.deepEqual(ready.rows.map((r) => r.text(r.before)), ["0명", "0칸", `${((30 * 1 + 40 * 2) / 70).toFixed(1)}km`], "계산을 마친 0은 0으로 보인다");
+assert.deepEqual(accessCompare(cells, region, region, 3, "교육").after, accessSummary(cells, region, 3, "교육"));
+assert.match(page, /accessCompare\(/);
+assert.doesNotMatch(page, /regionGrids\[currentRegion\.id\]\s*\?\?\s*NO_CELLS\s*;/, "격자가 없을 때 빈 격자로 0을 계산하지 않는다");
+
+// ── 전환 유형: 지금 유형은 고를 수 없고, 전환 처리에서도 막는다(v1.10 최종 검증 4) ──
+const TYPES = ["문화관광", "교육", "임대주택"];
+assert.deepEqual(convertTypes(TYPES, { type: "문화관광" }), ["교육", "임대주택"]);
+assert.deepEqual(convertTypes(TYPES, { type: "의료" }), TYPES, "목록 밖 유형이면 모두 고를 수 있다");
+assert.deepEqual(convertTypes(TYPES, undefined), TYPES);
+assert.match(page, /facility\.type === convertTo/, "같은 유형 전환은 처리에서도 막는다");
+assert.match(dock, /convertTypes\.map\(/, "새 유형 선택지는 지금 유형을 뺀 목록");
+// 후보를 다 쓴 빈 상태는 할 일만 안내한다(내부 구현명·한계·출처 문구 없음)
+const used = convertHint([], [{ id: "c1" }]);
+assert.match(used, /되돌리기/);
+assert.doesNotMatch(used, /없습니다|데모|mock|시연 자료|구현|지원하지/);
+assert.equal(convertHint([fac("f9", "교육")], []), undefined, "후보가 있으면 안내 없음");
+assert.ok(convertHint([], []), "지역에 기존 시설이 없을 때도 할 일 안내");
+assert.doesNotMatch(dock, /전환할 시설이 없습니다/);
+
+// ── 밀도 격자 층: 고른 지역의 격자만 그린다(지도를 축소해도 다른 지역 격자 없음, v1.10 최종 검증 2) ──
+const effectAt = map.indexOf("appData.regions.forEach");
+const mapEffect = map.slice(effectAt, map.indexOf("// 부족 격자", effectAt));
+assert.ok(effectAt > 0 && mapEffect.length > 0, "지도 표식·격자 층 효과");
+assert.doesNotMatch(mapEffect, /grids\[region\.id\]/, "지역마다 격자를 그리지 않는다");
+assert.match(map, /grids\[currentRegion\?\.id\]|grids\[currentRegion\.id\]/);
+assert.match(mapEffect, /currentRegion/, "고른 지역이 바뀌면 격자 층을 다시 그린다");
+console.log("accessGap: 거리·기준 거리·판정 경계값·미산정·추가·전환·되돌리기·비교 행·화면 연결·표 폭·준비 전 미산정·전환 유형·밀도 층 지역 PASS");

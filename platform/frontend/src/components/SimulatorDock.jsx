@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { convertHint } from "../lib/accessGap.js";
 import { sliderValueText } from "../lib/realSimulation.js";
 import TablePager, { usePager } from "./TablePager.jsx";
 
@@ -270,7 +271,7 @@ function FacilityAdd({ lockText, types, grades, type, grade, onType, onGrade, pi
           ))}
         </ul>
       )}
-      {compare && <FacilityCompare lockText={lockText} types={types} {...compare} />}
+      {compare && <FacilityCompare lockText={lockText} {...compare} />}
     </div>
   );
 }
@@ -284,10 +285,10 @@ const barWidth = (value, row) => {
  * ③ 처음과 지금 — 분석 유형 시설까지의 접근 거리로 잰 부족 격자 지표를 조작 0건(처음, 회색)과 지금(청록)으로 비교한다.
  * 시설 추가는 위 묶음, 전환·되돌리기는 이 묶음에서 한다. 실데이터 표시는 같은 자리·같은 컨트롤을 잠그고 수치 대신 안내를 둔다.
  */
-function FacilityCompare({ lockText, types, analysisTypes, analysisType, onAnalysisType, targets, convertFrom, onConvertFrom,
-  convertTo, onConvertTo, onConvert, conversions, onRevert, rows }) {
+function FacilityCompare({ lockText, analysisTypes, analysisType, onAnalysisType, targets, convertFrom, onConvertFrom,
+  convertTypes, convertTo, onConvertTo, onConvert, conversions, onRevert, rows }) {
   const locked = Boolean(lockText);
-  const convertTitle = locked ? lockText : !targets.length ? "전환할 시설이 없습니다." : undefined;
+  const convertTitle = locked ? lockText : convertHint(targets, conversions);
   return (
     <div className="sim-facility-compare" data-slot="sim.dock.facility-compare">
       <div className="sim-var-group-label">
@@ -311,7 +312,7 @@ function FacilityCompare({ lockText, types, analysisTypes, analysisType, onAnaly
         <label className="sim-dock-hint">새 유형
           <select aria-label="전환할 유형" value={convertTo} aria-disabled={locked || undefined} title={locked ? lockText : undefined}
             onChange={(e) => { if (!locked) onConvertTo(e.target.value); }}>
-            {types.map((t) => <option key={t} value={t}>{t}</option>)}
+            {convertTypes.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </label>
         <button type="button" className="btn btn-secondary sim-compare-convert" aria-disabled={Boolean(convertTitle) || undefined} title={convertTitle}

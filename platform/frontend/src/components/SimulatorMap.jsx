@@ -244,23 +244,24 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
       `);
       marker.on("click", () => setCurrentRegion(region));
       marker.addTo(markerLayer);
-
-      (grids[region.id] ?? []).forEach((cell) => {
-        const rect = L.polygon(cell.parts, {
-          color: "#0b1220",
-          weight: 0.5,
-          fillColor: densityColor(cell.density),
-          fillOpacity: 0.55
-        });
-        rect.bindPopup(
-          `<div style="font-family:'Inter',sans-serif;font-size:12px;">` +
-            `격자 ${cell.gridId}<br/>㎢당 인구밀도: <strong>${Math.round(cell.density)}</strong></div>`
-        );
-        rect.addTo(gridLayer);
-      });
     });
 
-  }, [appData, setCurrentRegion, allowSeed, added, grids, convertedTypes]);
+    // 인구밀도 격자 — 고른 지역의 격자만 그린다(지도를 축소해도 다른 지역 격자는 없다).
+    (grids[currentRegion?.id] ?? []).forEach((cell) => {
+      const rect = L.polygon(cell.parts, {
+        color: "#0b1220",
+        weight: 0.5,
+        fillColor: densityColor(cell.density),
+        fillOpacity: 0.55
+      });
+      rect.bindPopup(
+        `<div style="font-family:'Inter',sans-serif;font-size:12px;">` +
+          `격자 ${cell.gridId}<br/>㎢당 인구밀도: <strong>${Math.round(cell.density)}</strong></div>`
+      );
+      rect.addTo(gridLayer);
+    });
+
+  }, [appData, setCurrentRegion, allowSeed, added, grids, convertedTypes, currentRegion?.id]);
 
   // 부족 격자 — 지금 시설 기준으로 기준 거리 밖이면서 대상 인구가 기준 이상인 격자(데모 표시만)
   useEffect(() => {
