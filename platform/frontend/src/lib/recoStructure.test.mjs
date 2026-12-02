@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FORECAST_QUARTERS, facilityRows, populationForecast } from "./facilityRecommendation.js";
-import { OUTLOOK_OBSERVED, outlookBase, outlookChart } from "./recoOutlook.js";
+import { OUTLOOK_OBSERVED, axisLabelSlots, outlookBase, outlookChart } from "./recoOutlook.js";
 import {
   CHART_ITEMS, GUIDE, businessName, chipItems, effectHeads, kpiText, overviewRows, reasonRows, reportHandoffOf, shortName, stageText
 } from "./recoText.js";
@@ -153,5 +153,31 @@ for (const part of [tip, legend, distCard]) assert.doesNotMatch(part, /시범|�
 assert.match(distCard, /전국 시·군·구 \{dist\.total\}곳 중 지수는 낮은 순 \{dist\.riskRank\}번째/);
 assert.match(page, /type: "logarithmic",\s*title: \{ display: true, text: "인구 규모\(명\)"/);
 assert.match(page, /ChartJS\.register\(LogarithmicScale\)/);
+
+// ── I28 정책 효과 전망 배치: 두 전망 그래프가 카드 폭 2칸, 사용률 전·후는 그 아래 한 줄 ──
+{
+  const outlook = read("components", "reco", "EffectOutlook.jsx");
+  const figs = outlook.slice(outlook.indexOf('data-slot="sim.report.charts"'));
+  const at = (title) => figs.indexOf(`title="${title}"`);
+  assert.ok(at("생활인구 전망") > 0 && at("생활인구 전망") < at("정주인구 전망") && at("정주인구 전망") < at("사용률 전·후"), "생활인구 → 정주인구 → 사용률 순서");
+  assert.match(figs, /<figure className="reco-fig reco-fig-util">\s*<Head title="사용률 전·후"/);
+  const css = read("styles", "policy.css");
+  assert.match(css, /\.reco-figs \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.reco-fig-util \{[^}]*grid-column: 1 \/ -1/);
+  // 빈 안내는 절대 배치라 한 줄 높이를 따로 확보한다(높이를 잃지 않음)
+  assert.match(css, /\.reco-fig-util \.reco-util \{[^}]*min-height: 36px/);
+  // 넓어진 그래프(약 560px)에서도 가로축 이름표가 겹치지 않는다(남원 실데이터: 관측 6분기 + 전망 12분기)
+  const labels = Array.from({ length: 18 }, (_, k) => `${25 + Math.floor(k / 4)}년 ${(k % 4) + 1}분기`);
+  for (const W of [480, 520, 560, 600]) {
+    const x = (i) => 46 + (i * (W - 46 - 14)) / (labels.length - 1);
+    const spans = axisLabelSlots(labels, 5, x, 7.5, 6, null).map((s) => {
+      const w = labels[s.i].length * 7.5;
+      const left = s.anchor === "start" ? s.x : s.anchor === "end" ? s.x - w : s.x - w / 2;
+      return [left, left + w];
+    }).sort((a, b) => a[0] - b[0]);
+    for (let k = 1; k < spans.length; k += 1) assert.ok(spans[k][0] >= spans[k - 1][1], `폭 ${W}px 이름표 겹침`);
+    assert.equal(spans.length, 3, `폭 ${W}px 시작·현재·끝 이름표가 모두 보인다`);
+  }
+}
 
 console.log("recoStructure:전망 관측 8분기·앞 분기 채우기(데모만)·반영 후 = 반영 전 + 효과 추이·상세 두 칸·머리 숫자 한 번·칩·보고서 연계(0.95 제거)·화면 문구·기관명·개인정보 0·구역 4개 구조·선택 연동 PASS");

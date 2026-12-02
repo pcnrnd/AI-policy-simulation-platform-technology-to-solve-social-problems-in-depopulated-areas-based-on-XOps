@@ -31,6 +31,10 @@ import { GUIDE, reportHandoffOf, shortName } from "../lib/recoText.js";
 import { ADDABLE_TYPES, SCALE_GRADES, addFacilityLock, addedFacility, defaultGrade, pickableItems, recoSelectedOf } from "../lib/facilityAdd.js";
 import { YEAR_LABELS, computeTrends, budgetToFactor, controlBoostOf, ANALYSIS_STEPS } from "../lib/simulation.js";
 import { instanceLabel } from "../lib/modelops.js";
+import { ANALYSIS_ALL, accessSummary, compareRows, convertTargets, radiusKmOf, scenarioFacilities } from "../lib/accessGap.js";
+import { useRegionGrids } from "../hooks/useRegionGrids.js";
+
+const NO_CELLS = [];
 import {
   REAL_TARGETS, REAL_GUIDE_TEXT, REAL_CONTROLS_LOCK_TEXT, FACTOR_GUIDE_TEXT, FACTOR_PENDING_TEXT, FACTOR_RUN_LOCK_TEXT,
   diagnosisView, simFrameView, quarterYoyChange, AUTO_TARGET, AUTO_TARGET_LABEL, DEMO_FACTOR_TARGET, realUnavailableText, selectedFactorModel, inferenceMatches, inferenceContextKey, factorAnalysisView,
@@ -174,6 +178,10 @@ export default function SimulatorPage() {
   const [recoPick, setRecoPick] = useState(null);
   // ③ 시설 추가 입력 — 유형·규모(null이면 유형별 기본)·지도에서 고른 위치·위치 선택 중 여부.
   const [addDraft, setAddDraft] = useState({ type: ADDABLE_TYPES[0], grade: null, at: null, picking: false });
+  // ③ 처음과 지금 — 접근 거리 분석 유형, 기존 시설 전환 조작({ id, regionId, from, to, name }), 전환 입력.
+  const [gapType, setGapType] = useState(ANALYSIS_ALL);
+  const [conversions, setConversions] = useState([]);
+  const [convertDraft, setConvertDraft] = useState({ from: "", to: ADDABLE_TYPES[0] });
   const [recoSig, setRecoSig] = useState("");
   const controlSig = controls.map((c) => `${c.key}:${controlValues[c.key] ?? c.default}`).join(",");
   const contextKey = inferenceContextKey({ mode, region: currentRegion.id, target: factorTarget, dong: demo ? "" : dong,
@@ -400,6 +408,34 @@ export default function SimulatorPage() {
     setAddedFacilities((list) => list.filter((f) => f.id !== id));
     if (recoPick === id) setRecoPick(null);
   };
+
+  // ③ 처음과 지금 — 시·군·구 경계 격자(지도·상세 목록과 같은 결과)에서 분석 유형 시설까지 접근 거리로 부족 격자를 잰다.
+  // 처음 = 조작 0건(기존 시설), 지금 = 추가·전환 반영. 데모 표시만 계산하고, 실데이터 표시는 같은 자리에 잠금 안내.
+  const regionGrids = useRegionGrids(appData.regions, demo);
+  const gridHere = regionGrids[currentRegion.id] ?? NO_CELLS;
+  const gapRadius = radiusKmOf(currentRegion);
+  const baseHere = useMemo(() => (demo ? (appData.facilities ?? []).filter((f) => f.region_id === currentRegion.id
+    && Number.isFinite(f.lat) && Number.isFinite(f.lng)) : []), [demo, appData, currentRegion]);
+  const convHere = demo ? conversions.filter((c) => c.regionId === currentRegion.id) : [];
+  const access = useMemo(() => {
+    const before = accessSummary(gridHere, baseHere, gapRadius, gapType);
+    const after = accessSummary(gridHere, scenarioFacilities(baseHere, addedHere, convHere), gapRadius, gapType);
+    return { after, rows: compareRows(before, after, gapRadius) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 추가·전환 목록은 지역·모드로 거른 값이 바뀔 때만 다시 잰다
+  }, [gridHere, baseHere, gapRadius, gapType, addedFacilities, conversions, demo, currentRegion]);
+  const gapCells = useMemo(() => ({ radiusKm: gapRadius, cells: gridHere.filter((c) => access.after.shortageIds.includes(c.gridId)) }),
+    [gapRadius, gridHere, access]);
+  const convertedTypes = useMemo(() => Object.fromEntries((demo ? conversions : []).map((c) => [c.from, c.to])), [demo, conversions]);
+  const convertible = convertTargets(baseHere, convHere);
+  const convertFrom = convertible.some((f) => f.id === convertDraft.from) ? convertDraft.from : convertible[0]?.id ?? "";
+  const handleConvert = () => {
+    const facility = convertible.find((f) => f.id === convertFrom);
+    if (addLock || !facility) return;
+    const id = [facility.id, convertDraft.to].join("-");
+    setConversions((list) => [...list, { id, regionId: currentRegion.id, from: facility.id, to: convertDraft.to, name: `${facility.name} → ${convertDraft.to}` }]);
+    addConsoleLog(`INFO: ${currentRegion.name} 시설 전환 — ${facility.name} → ${convertDraft.to}`);
+  };
+  const handleRevert = (id) => setConversions((list) => list.filter((c) => c.id !== id));
   const recoGuide = !demo ? GUIDE.registry : GUIDE.derive;
   // ③ 10년 예측 ↔ ④ 효과: 고른 사업의 정주 효과(도입 곡선 → 해마다)를 정책 적용 선에 더한다(고른 사업 반영분).
   const recoAdd = YEAR_LABELS.map((_, t) => recoSelected?.forecast?.settlePath[Math.min(4 * (t + 1), recoSelected.forecast.settlePath.length - 1)] ?? 0);
@@ -728,6 +764,9 @@ export default function SimulatorPage() {
             resizeKey={`${openStages["stage-sim"]}|${analysisStatus}`}
             reco={{ items: pickableItems(recoItems), selected: recoSelected, onPick: setRecoPick }}
             added={addedFacilities}
+            grids={regionGrids}
+            gap={gapCells}
+            convertedTypes={convertedTypes}
             picking={!addLock && addDraft.picking}
             draftAt={addLock ? null : addDraft.at}
             onPickLocation={(at) => setAddDraft((d) => ({ ...d, at, picking: false }))}
@@ -775,7 +814,13 @@ export default function SimulatorPage() {
               onTogglePick: () => setAddDraft((d) => ({ ...d, picking: !d.picking })),
               located: Boolean(addDraft.at), onAdd: handleAddFacility,
               items: addedHere.map((f) => ({ id: f.id, name: f.name, rank: recoItems.find((it) => it.id === f.id)?.rank ?? null })),
-              selectedId: recoSelected?.id ?? null, onOpen: setRecoPick, onRemove: handleRemoveFacility
+              selectedId: recoSelected?.id ?? null, onOpen: setRecoPick, onRemove: handleRemoveFacility,
+              compare: {
+                analysisTypes: [ANALYSIS_ALL, ...ADDABLE_TYPES], analysisType: gapType, onAnalysisType: setGapType,
+                targets: convertible, convertFrom, onConvertFrom: (from) => setConvertDraft((d) => ({ ...d, from })),
+                convertTo: convertDraft.to, onConvertTo: (to) => setConvertDraft((d) => ({ ...d, to })), onConvert: handleConvert,
+                conversions: convHere, onRevert: handleRevert, rows: access.rows
+              }
             }}
           />
         </div>
@@ -783,6 +828,7 @@ export default function SimulatorPage() {
         <SimulatorMapDetails
           appData={appData}
           currentRegion={currentRegion}
+          grids={regionGrids}
           allowSeed={demo}
           note={realUnavailableText("시설물·격자 정보는")}
         />

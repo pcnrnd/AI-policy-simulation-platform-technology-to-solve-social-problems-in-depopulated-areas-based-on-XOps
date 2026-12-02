@@ -30,7 +30,8 @@ import {
   runDateLabels, monitorFeatureLabel, DEMO_MONITOR_ID
 } from "../lib/monitorModels.js";
 import { TARGET_LABELS, displayId, instanceLabel } from "../lib/modelops.js";
-import { baselineName, compactNumber, compactRangeLabel, targetUnit } from "../lib/realSimulation.js";
+import { baselineName, compactNumber, targetUnit } from "../lib/realSimulation.js";
+import { driftLineData } from "../lib/driftChart.js";
 import TablePager, { usePager } from "../components/TablePager.jsx";
 
 // 데모 분포 표시 대상 — 인구이동 예측 예시 모델(백엔드 시드 id). 지표·설명 이력도 같은 모델을 본다.
@@ -411,28 +412,7 @@ export default function MonitorPage() {
       driftUsable?.current ??
       (driftInjected ? seed?.current_drifted : seed?.current_normal) ??
       [];
-    return {
-      // 원 단위 구간 경계는 억·만으로 줄여 축 라벨이 겹치지 않게 한다(%·작은 수 구간은 그대로).
-      labels: buckets.map(compactRangeLabel),
-      datasets: [
-        {
-          label: "참조 분포",
-          data: reference,
-          backgroundColor: "rgba(59, 130, 246, 0.4)",
-          borderColor: "rgba(59, 130, 246, 1)",
-          borderWidth: 1.5,
-          borderRadius: 4
-        },
-        {
-          label: "실시간 유입 데이터 분포",
-          data: current,
-          backgroundColor: driftInjected ? "rgba(239, 68, 68, 0.65)" : "rgba(16, 185, 129, 0.5)",
-          borderColor: driftInjected ? "rgba(239, 68, 68, 1)" : "rgba(16, 185, 129, 1)",
-          borderWidth: 1.5,
-          borderRadius: 4
-        }
-      ]
-    };
+    return driftLineData({ buckets, reference, current, injected: driftInjected });
   }, [appData, allowSeed, driftInjected, driftUsable]);
 
   // 대상 모델 파생 지표 계열 — 요약 카드·게이지·6대 지표 추이가 모두 이 계열 하나에서 값을 읽는다.
@@ -1013,7 +993,7 @@ export default function MonitorPage() {
           data-values-source={driftChartSrc}
         >
           <div style={{ position: "relative", height: 320, width: "100%" }}>
-            <Bar data={driftData} options={AXIS_OPTS} />
+            <Line data={driftData} options={AXIS_OPTS} />
             {driftData.labels.length === 0 && (
               <ChartEmptyNote>
                 선택 모델에 연결된 분포 비교 데이터가 없습니다. 모델과 학습데이터를 확인하세요.

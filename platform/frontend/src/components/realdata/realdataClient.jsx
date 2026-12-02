@@ -33,6 +33,8 @@ export function getRealdataToken() {
   return entry.promise;
 }
 
+/** 시뮬레이터 지역의 시·군·구 경계(GeoJSON) — 지도 격자를 경계와 겹치는 부분만 그린다. */
+export const getBoundary = (token, regionId) => apiGet(`${BASE}/boundary/${regionId}`, { token });
 export const getModels = (token, regionId) => apiGet(`${BASE}/models`, { token, params: regionId ? { region_id: regionId } : undefined });
 
 export const getDatasets = (token) => apiGet(`${BASE}/datasets`, { token });

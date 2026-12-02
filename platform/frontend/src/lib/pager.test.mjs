@@ -30,7 +30,7 @@ const dataops = src("pages", "DataOpsPage.jsx");
 assert.doesNotMatch(dataops, /\/ 10\)/);
 assert.equal(dataops.match(/nextPage: nextIndexAfterDelete >= 0 \? pageOfIndex\(nextIndexAfterDelete, (?:LIST_PAGE_SIZE|BUILT_PAGE_SIZE)\) : 1/g)?.length, 2);
 assert.match(dataops, /syncPagerState\(schemaPage, target\.id\)/);
-assert.match(src("components", "SimulatorMap.jsx"), /usePager\(allowSeed \? buildRegionGrid\(currentRegion\) : \[\], undefined, currentRegion\.id\)/);
+assert.match(src("components", "SimulatorMap.jsx"), /usePager\(allowSeed \? grids\[currentRegion\.id\] \?\? \[\] : \[\], undefined, currentRegion\.id\)/);
 assert.match(src("components", "TablePager.jsx"), /const synced = syncPagerState\(state, resetKey\);\s*if \(synced !== state\) setState\(synced\);/);
 // 0건 목록: 범위("0–0건") 없이 "총 0건"만, 페이저 줄은 그대로 렌더한다.
 assert.match(src("components", "TablePager.jsx"), /총 \{totalCount\}건\{totalCount > 0 && ` · \$\{first\}–\$\{last\}건 표시`\}/);

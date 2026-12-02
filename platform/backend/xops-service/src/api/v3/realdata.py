@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends
 
 from src.api.dependencies import require_auth
 from src.core.settings import get_settings
+from src.realdata.boundary import fetch_boundary
 from src.realdata.pg_reader import ALLOWED_TABLES, RealdataUnavailable, fetch_table_existence
 from src.schemas.realdata import Envelope, Provenance
 
@@ -55,3 +56,13 @@ def dong_map(_: dict[str, Any] = Depends(require_auth("data:read"))) -> dict[str
         return _envelope("error", message=f"행정동 대응표 파일이 없습니다: {path}")
     doc = json.loads(path.read_text(encoding="utf-8"))
     return _envelope("ok", data=doc, rules_version=doc.get("version"))
+
+
+@router.get("/boundary/{region_id}")
+def region_boundary(region_id: str, _: dict[str, Any] = Depends(require_auth("data:read"))) -> dict[str, Any]:
+    """시뮬레이터 지역의 시·군·구 경계(GeoJSON MultiPolygon) — `data:read`."""
+    try:
+        data = fetch_boundary(region_id)
+    except RealdataUnavailable as exc:
+        return _envelope("error", message=str(exc))
+    return _envelope("ok", data=data)

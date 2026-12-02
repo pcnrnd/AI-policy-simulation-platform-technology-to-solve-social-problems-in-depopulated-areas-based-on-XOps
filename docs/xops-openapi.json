@@ -3765,6 +3765,56 @@
         ]
       }
     },
+    "/api/v3/realdata/boundary/{region_id}": {
+      "get": {
+        "tags": [
+          "realdata"
+        ],
+        "summary": "Region Boundary",
+        "description": "시뮬레이터 지역의 시·군·구 경계(GeoJSON MultiPolygon) — `data:read`.",
+        "operationId": "region_boundary_api_v3_realdata_boundary__region_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "region_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Region Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Region Boundary Api V3 Realdata Boundary  Region Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v3/realdata/datasets": {
       "get": {
         "tags": [

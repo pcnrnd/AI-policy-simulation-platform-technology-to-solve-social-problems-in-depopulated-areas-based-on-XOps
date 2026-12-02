@@ -224,7 +224,7 @@ function Slider({ label, value, onChange, min = 0, max = 100, step = 1, unit = "
  *   picking: boolean, onTogglePick: Function, located: boolean, onAdd: Function,
  *   items: { id: string, name: string, rank: number|null }[], selectedId: string|null, onOpen: Function, onRemove: Function }} props
  */
-function FacilityAdd({ lockText, types, grades, type, grade, onType, onGrade, picking, onTogglePick, located, onAdd, items, selectedId, onOpen, onRemove }) {
+function FacilityAdd({ lockText, types, grades, type, grade, onType, onGrade, picking, onTogglePick, located, onAdd, items, selectedId, onOpen, onRemove, compare }) {
   const locked = Boolean(lockText);
   const addTitle = locked ? lockText : !located ? "지도에서 위치를 선택하세요." : undefined;
   return (
@@ -270,6 +270,95 @@ function FacilityAdd({ lockText, types, grades, type, grade, onType, onGrade, pi
           ))}
         </ul>
       )}
+      {compare && <FacilityCompare lockText={lockText} types={types} {...compare} />}
+    </div>
+  );
+}
+
+const barWidth = (value, row) => {
+  const max = Math.max(row.before ?? 0, row.after ?? 0);
+  return max > 0 && Number.isFinite(value) ? `${(value / max) * 100}%` : "0%";
+};
+
+/**
+ * ③ 처음과 지금 — 분석 유형 시설까지의 접근 거리로 잰 부족 격자 지표를 조작 0건(처음, 회색)과 지금(청록)으로 비교한다.
+ * 시설 추가는 위 묶음, 전환·되돌리기는 이 묶음에서 한다. 실데이터 표시는 같은 자리·같은 컨트롤을 잠그고 수치 대신 안내를 둔다.
+ */
+function FacilityCompare({ lockText, types, analysisTypes, analysisType, onAnalysisType, targets, convertFrom, onConvertFrom,
+  convertTo, onConvertTo, onConvert, conversions, onRevert, rows }) {
+  const locked = Boolean(lockText);
+  const convertTitle = locked ? lockText : !targets.length ? "전환할 시설이 없습니다." : undefined;
+  return (
+    <div className="sim-compare" data-slot="sim.dock.facility-compare">
+      <div className="sim-var-group-label">
+        <i className="fa-solid fa-scale-balanced" aria-hidden="true"></i> 처음과 지금
+      </div>
+      <div className="sim-add-fields">
+        <label className="sim-dock-hint">분석 유형
+          <select aria-label="접근 거리 분석 유형" value={analysisType} aria-disabled={locked || undefined} title={locked ? lockText : undefined}
+            onChange={(e) => { if (!locked) onAnalysisType(e.target.value); }}>
+            {analysisTypes.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className="sim-dock-hint">전환할 시설
+          <select aria-label="전환할 시설" value={convertFrom} aria-disabled={locked || undefined} title={locked ? lockText : undefined}
+            onChange={(e) => { if (!locked) onConvertFrom(e.target.value); }}>
+            {targets.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="sim-add-fields">
+        <label className="sim-dock-hint">새 유형
+          <select aria-label="전환할 유형" value={convertTo} aria-disabled={locked || undefined} title={locked ? lockText : undefined}
+            onChange={(e) => { if (!locked) onConvertTo(e.target.value); }}>
+            {types.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <button type="button" className="btn btn-secondary sim-compare-convert" aria-disabled={Boolean(convertTitle) || undefined} title={convertTitle}
+          onClick={() => { if (!convertTitle) onConvert(); }}>
+          <i className="fa-solid fa-right-left" aria-hidden="true"></i> 전환
+        </button>
+      </div>
+      {conversions.length > 0 && (
+        <ul className="sim-add-list">
+          {conversions.map((c) => (
+            <li key={c.id}>
+              <span className="sim-add-name">{c.name}</span>
+              <button type="button" className="btn btn-secondary sim-add-remove" aria-label={`${c.name} 되돌리기`} onClick={() => onRevert(c.id)}>되돌리기</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <table className="sim-compare-table">
+        <caption className="sr-only">조작 전 처음과 지금의 접근 거리 지표</caption>
+        <thead>
+          <tr>
+            <th scope="col">지표</th>
+            <th scope="col"><span className="sim-compare-key is-before" aria-hidden="true"></span>처음</th>
+            <th scope="col"><span className="sim-compare-key is-now" aria-hidden="true"></span>지금</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.key}>
+              <th scope="row">{row.label}</th>
+              {["before", "after"].map((side) => (
+                <td key={side}>
+                  {!locked && (
+                    <>
+                      <span className="sim-compare-track" aria-hidden="true">
+                        <span className={`sim-compare-bar ${side === "before" ? "is-before" : "is-now"}`} style={{ width: barWidth(row[side], row) }}></span>
+                      </span>
+                      {row.text(row[side])}
+                    </>
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {locked && <p className="sim-dock-hint" role="status">{lockText}</p>}
     </div>
   );
 }
