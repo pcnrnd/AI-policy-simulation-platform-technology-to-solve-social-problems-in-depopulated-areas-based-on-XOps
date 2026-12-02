@@ -6,6 +6,9 @@ from starlette.responses import JSONResponse
 
 _mode = ContextVar("data_mode", default=None)
 
+# 시·군·구 행정구역경계는 관측 값이 없는 공용 지리 자료라 두 모드가 같이 쓴다(시연 자료 지도의 경계 격자).
+SHARED_REALDATA_PREFIX = "/api/v3/realdata/boundary/"
+
 
 def current_mode() -> str | None:
     return _mode.get()
@@ -27,7 +30,7 @@ class DataModeMiddleware(BaseHTTPMiddleware):
         token = _mode.set(mode)
         try:
             path = request.url.path
-            if mode == "mock" and "/realdata/" in path:
+            if mode == "mock" and "/realdata/" in path and not path.startswith(SHARED_REALDATA_PREFIX):
                 return JSONResponse({"detail": "실데이터 모드에서 데이터를 확인하세요."}, status_code=404)
             if any(section in path for section in ("/monitoring/", "/orchestration/", "/overview/", "/dataops/catalog")):
                 query = [(key, value) for key, value in parse_qsl(request.scope["query_string"].decode()) if key != "include_seed"]

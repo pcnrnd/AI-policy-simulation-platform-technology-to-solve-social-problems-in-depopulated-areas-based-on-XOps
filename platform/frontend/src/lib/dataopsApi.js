@@ -84,6 +84,25 @@ export function adapterOf(schema) {
   return pickAdapter(schema.id);
 }
 
+/**
+ * 3-3 메타데이터 가상화 라우팅 단계 — 단계 이름과 그 단계의 선택 결과 한 줄씩(저장소 유형에 따라 SQL/MQL).
+ * 질의 생성 단계의 결과는 바로 아래 생성 질의문이라 칸을 비우고 아래를 가리킨다(pointsDown).
+ */
+export function routingSteps(method, source, adapter, queryLang) {
+  const range = source.range;
+  return [
+    { icon: "fa-paper-plane", title: `${method} 요청`, result: "API Endpoint" },
+    {
+      icon: "fa-magnifying-glass",
+      title: "메타데이터 검색",
+      result: `${source.source} · ${source.object}${range ? ` · ${range.column} ${range.from}~${range.to}` : ""}`
+    },
+    { icon: "fa-plug", title: "Adapter 선택", result: adapter },
+    { icon: "fa-database", title: `${queryLang} 생성·실행`, result: "", pointsDown: true },
+    { icon: "fa-reply", title: "REST 응답", result: "표준 JSON" }
+  ];
+}
+
 const fmtSqlValue = (v) => (typeof v === "number" ? v : `'${v}'`);
 
 /** 메타데이터 적재 범위(range) → SQL BETWEEN 조건. 사용자 filter와 AND로 결합. */

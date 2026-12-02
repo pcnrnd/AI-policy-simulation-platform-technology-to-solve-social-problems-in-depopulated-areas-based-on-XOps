@@ -154,6 +154,11 @@
   background: #ffffff;
   border: 2px solid var(--text-secondary);
 }
+/* 부족 격자 — 지도와 같은 채움 없는 점선 테두리 */
+.map-float-legend .legend-swatch.is-gap {
+  background: transparent;
+  border: 2px dashed #111827;
+}
 /* ③ 시설 추가 위치 선택 중 */
 #map.is-picking,
 #map.is-picking .leaflet-interactive {
@@ -265,6 +270,75 @@
 .sim-add-list .sim-add-remove {
   padding: 6px 10px;
   font-size: 12px;
+}
+
+/* ③ 처음과 지금 — 분석 유형·전환 입력, 전환 목록, 처음(회색)·지금(청록) 비교 표.
+   ⑦-3 예측 비교 카드의 .sim-compare(2칸 grid)와 이름을 나눠 표가 묶음 전체 폭을 쓴다. */
+.sim-facility-compare {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+.sim-facility-compare .sim-add-fields {
+  align-items: end;
+}
+.sim-compare-convert {
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  justify-content: center;
+}
+.sim-compare-table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: fixed;
+}
+.sim-compare-table th,
+.sim-compare-table td {
+  padding: 5px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  word-break: keep-all;
+}
+.sim-compare-table thead th {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.sim-compare-table tbody th {
+  width: 38%;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.sim-compare-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.sim-compare-track {
+  display: block;
+  height: 6px;
+  margin-bottom: 3px;
+  background: var(--input-bg);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.sim-compare-bar {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.sim-compare-key.is-before,
+.sim-compare-bar.is-before {
+  background: #b8b2a6;
+}
+.sim-compare-key.is-now,
+.sim-compare-bar.is-now {
+  background: var(--accent-teal);
 }
 
 /* 변수 그룹 구분 라벨 (제약요소 / 예산 배분 / 시설 조절변수) */

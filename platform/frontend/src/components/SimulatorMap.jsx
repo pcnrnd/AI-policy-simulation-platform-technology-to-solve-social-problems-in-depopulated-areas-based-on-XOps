@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import PendingData from "./PendingData.jsx";
 import TablePager, { usePager } from "./TablePager.jsx";
-import { buildRegionGrid, densityColor, DENSITY_LEGEND } from "../lib/geo.js";
+import { densityColor, DENSITY_LEGEND } from "../lib/geo.js";
+import { MIN_TARGET_POP } from "../lib/accessGap.js";
 import { prefersReducedMotion } from "../lib/motion.js";
 import { RISK_GRADES, riskGrade } from "../lib/riskGrade.js";
 import { chosenOf, pctRange, shortName } from "../lib/recoText.js";
@@ -17,6 +18,10 @@ import { ADDABLE_TYPES, addedPopupHtml, facilityColor, recoMarkerBorder, recoMar
 const VWORLD_KEY = import.meta.env.VITE_VWORLD_KEY;
 // 지도 시설물은 위치 자료가 있는 시설만(마커·목록 같은 기준).
 const NO_ADDED = [];
+const NO_GRIDS = {};
+const NO_TYPES = {};
+// 부족 격자 — 인구밀도 격자 색과 겹치지 않게 채움 없이 굵은 점선 테두리로만 그린다.
+const GAP_STYLE = { color: "#111827", weight: 2, dashArray: "5 3", fill: false, interactive: false };
 const hasLocation = (f) => Number.isFinite(f.lat) && Number.isFinite(f.lng);
 const vworldUrl = (layer) =>
   VWORLD_KEY
@@ -103,10 +108,12 @@ function drawReco(map, layer, { items, selected, onPick }, regionName, showLabel
  * reco: ④ 추천 사업(1~5순위·추가 시설)과 고른 사업 — 시설 층에 추천 표시를 그리고, 누르면 ④가 함께 바뀐다.
  * added: ③ 시설 추가로 넣은 계획 시설(데모 표시만). picking이면 지도를 누르거나 Enter(지도 가운데)로 onPickLocation({ lat, lng }),
  * draftAt: 고른 위치의 임시 표식.
+ * grids: 지역 ID → 시·군·구 경계로 자른 격자(regionGrid.js, 데모 표시만). 격자 층·상세 목록·부족 판정이 같은 결과를 쓴다.
+ * gap: { cells, radiusKm } 지금 시설 기준 부족 격자와 기준 거리. convertedTypes: 전환한 기존 시설 ID → 새 유형(표식 색).
  */
 export default function SimulatorMap({ appData, currentRegion, setCurrentRegion, allowSeed, searchText, onSearch, overlayNote, resizeKey, reco = null,
-  added = NO_ADDED, picking = false, draftAt = null, onPickLocation }) {
-  const [layerVis, setLayerVis] = useState({ markers: true, grid: true, facilities: true, labels: true });
+  added = NO_ADDED, picking = false, draftAt = null, onPickLocation, grids = NO_GRIDS, gap = null, convertedTypes = NO_TYPES }) {
+  const [layerVis, setLayerVis] = useState({ markers: true, grid: true, gap: false, facilities: true, labels: true });
   // 지도 베이스 테마 (한글 지명을 제공하는 VWorld 타일)
   const [mapTheme, setMapTheme] = useState(DEFAULT_THEME_ID);
 
@@ -115,6 +122,7 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
   const tileLayerRef = useRef(null);
   const markerLayerRef = useRef(null);
   const gridLayerRef = useRef(null);
+  const gapLayerRef = useRef(null);
   const facilityLayerRef = useRef(null);
   const recoLayerRef = useRef(null);
   const draftLayerRef = useRef(null);
@@ -135,18 +143,21 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
 
     const markerLayer = L.layerGroup();
     const gridLayer = L.layerGroup();
+    const gapLayer = L.layerGroup();
     const facilityLayer = L.layerGroup();
     const recoLayer = L.layerGroup();
     const draftLayer = L.layerGroup();
 
     markerLayer.addTo(map);
     gridLayer.addTo(map);
+    gapLayer.addTo(map);
     facilityLayer.addTo(map);
     recoLayer.addTo(map);
     draftLayer.addTo(map);
     draftLayerRef.current = draftLayer;
     markerLayerRef.current = markerLayer;
     gridLayerRef.current = gridLayer;
+    gapLayerRef.current = gapLayer;
     facilityLayerRef.current = facilityLayer;
     recoLayerRef.current = recoLayer;
     mapRef.current = map;
@@ -159,6 +170,7 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
       tileLayerRef.current = null;
       markerLayerRef.current = null;
       gridLayerRef.current = null;
+      gapLayerRef.current = null;
       facilityLayerRef.current = null;
       recoLayerRef.current = null;
       draftLayerRef.current = null;
@@ -183,7 +195,8 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
 
     // 시설물 공간정보 표시 — 정주여건·스마트팜 시설의 위치와 데이터를 표출 (레이어 적층). 색은 범례와 같은 시설 유형 색.
     (appData.facilities ?? []).filter(hasLocation).forEach((f) => {
-      const fColor = facilityColor(f.type);
+      const fType = convertedTypes[f.id] ?? f.type;
+      const fColor = facilityColor(fType);
       const fMarker = L.circleMarker([f.lat, f.lng], {
         radius: 6,
         fillColor: fColor,
@@ -195,7 +208,7 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
       fMarker.bindPopup(`
         <div style="font-family: 'Inter', sans-serif;">
           <h4 style="margin-bottom:6px; color:var(--text-primary);"><span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${fColor};margin-right:6px;"></span>${f.name}</h4>
-          <p style="font-size:12px; margin: 2px 0;">시설 유형: <strong>${f.type}</strong></p>
+          <p style="font-size:12px; margin: 2px 0;">시설 유형: <strong>${fType}</strong></p>
           <p style="font-size:12px; margin: 2px 0;">${f.metric}</p>
           <p style="font-size:12px; margin: 2px 0;">운영 예산: ${Number.isFinite(f.operating_budget) ? `<strong>${f.operating_budget}억</strong>` : "예산 자료 등록"}</p>
         </div>
@@ -231,23 +244,33 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
       `);
       marker.on("click", () => setCurrentRegion(region));
       marker.addTo(markerLayer);
-
-      buildRegionGrid(region).forEach((cell) => {
-        const rect = L.rectangle(cell.bounds, {
-          color: "#0b1220",
-          weight: 0.5,
-          fillColor: densityColor(cell.density),
-          fillOpacity: 0.55
-        });
-        rect.bindPopup(
-          `<div style="font-family:'Inter',sans-serif;font-size:12px;">` +
-            `격자 ${cell.gridId}<br/>㎢당 인구밀도: <strong>${cell.density}</strong></div>`
-        );
-        rect.addTo(gridLayer);
-      });
     });
 
-  }, [appData, setCurrentRegion, allowSeed, added]);
+    // 인구밀도 격자 — 고른 지역의 격자만 그린다(지도를 축소해도 다른 지역 격자는 없다).
+    (grids[currentRegion?.id] ?? []).forEach((cell) => {
+      const rect = L.polygon(cell.parts, {
+        color: "#0b1220",
+        weight: 0.5,
+        fillColor: densityColor(cell.density),
+        fillOpacity: 0.55
+      });
+      rect.bindPopup(
+        `<div style="font-family:'Inter',sans-serif;font-size:12px;">` +
+          `격자 ${cell.gridId}<br/>㎢당 인구밀도: <strong>${Math.round(cell.density)}</strong></div>`
+      );
+      rect.addTo(gridLayer);
+    });
+
+  }, [appData, setCurrentRegion, allowSeed, added, grids, convertedTypes, currentRegion?.id]);
+
+  // 부족 격자 — 지금 시설 기준으로 기준 거리 밖이면서 대상 인구가 기준 이상인 격자(데모 표시만)
+  useEffect(() => {
+    const gapLayer = gapLayerRef.current;
+    if (!gapLayer) return;
+    gapLayer.clearLayers();
+    if (!allowSeed || !gap) return;
+    gap.cells.forEach((cell) => L.polygon(cell.parts, GAP_STYLE).addTo(gapLayer));
+  }, [allowSeed, gap]);
 
   // 위치 선택 — 지도를 누르거나, 지도에 초점을 두고 Enter(지도 가운데). 선택하는 동안 십자 커서·팝업 닫기.
   const pickRef = useRef(onPickLocation);
@@ -304,6 +327,7 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
     };
     sync(markerLayerRef.current, layerVis.markers);
     sync(gridLayerRef.current, layerVis.grid);
+    sync(gapLayerRef.current, layerVis.gap);
     sync(facilityLayerRef.current, layerVis.facilities);
     sync(recoLayerRef.current, layerVis.facilities);
   }, [layerVis]);
@@ -412,6 +436,14 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
         <label className="map-float-toggle">
           <input
             type="checkbox"
+            checked={layerVis.gap}
+            onChange={(e) => setLayerVis((v) => ({ ...v, gap: e.target.checked }))}
+          />
+          부족 격자
+        </label>
+        <label className="map-float-toggle">
+          <input
+            type="checkbox"
             checked={layerVis.facilities}
             onChange={(e) => setLayerVis((v) => ({ ...v, facilities: e.target.checked }))}
           />
@@ -479,6 +511,14 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
             </span>
           ))}
         </div>
+
+        <div className="map-float-section-label">부족 격자</div>
+        <div className="map-float-legend" aria-label="부족 격자 범례">
+          <span className="legend-item">
+            <span className="legend-swatch is-gap" aria-hidden="true"></span>
+            {gap?.radiusKm ?? 3}km 밖 · {MIN_TARGET_POP}명 이상
+          </span>
+        </div>
       </div>
 
       {/* 지도 출처 — 접이식 표기(ⓘ hover/포커스 시 펼침). 활성 타일 소스별 표기 의무 준수 */}
@@ -501,9 +541,9 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
 }
 
 /** 지도 시설물·선택 지역 격자 상세 — 데모 표시에서만 목록, 그 밖에는 같은 자리 안내. */
-export function SimulatorMapDetails({ appData, currentRegion, allowSeed, note }) {
+export function SimulatorMapDetails({ appData, currentRegion, allowSeed, note, grids = NO_GRIDS }) {
   const facilities = usePager(allowSeed ? (appData.facilities ?? []).filter(hasLocation) : []);
-  const cells = usePager(allowSeed ? buildRegionGrid(currentRegion) : [], undefined, currentRegion.id);
+  const cells = usePager(allowSeed ? grids[currentRegion.id] ?? [] : [], undefined, currentRegion.id);
   return (
     <details className="map-data-details" data-slot="sim.map.details">
       <summary>지도 시설물·선택 지역 격자 정보</summary>
@@ -531,7 +571,7 @@ export function SimulatorMapDetails({ appData, currentRegion, allowSeed, note })
             <>
               <ul>
                 {cells.pageRows.map((cell) => (
-                  <li key={cell.gridId}>격자 {cell.gridId} — ㎢당 {cell.density}명</li>
+                  <li key={cell.gridId}>격자 {cell.gridId} — ㎢당 {Math.round(cell.density)}명</li>
                 ))}
               </ul>
               <TablePager {...cells.pager} />

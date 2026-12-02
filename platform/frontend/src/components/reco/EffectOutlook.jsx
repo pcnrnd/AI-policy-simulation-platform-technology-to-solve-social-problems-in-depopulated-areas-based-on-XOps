@@ -48,11 +48,8 @@ export default function EffectOutlook({ items, selected, onPick, regionName, bas
           </button>
         )) : <span className="reco-guide">{guide}</span>}
       </div>
+      {/* 두 전망 그래프가 카드 폭을 나눠 쓰고, 사용률 전·후는 그 아래 한 줄(I28). */}
       <div className="reco-figs" data-slot="sim.report.charts">
-        <figure className="reco-fig">
-          <Head title="사용률 전·후" head={heads.util} guide={pending} />
-          <UtilBars item={selected} guide={GUIDE.usage} />
-        </figure>
         <figure className="reco-fig">
           <Head title="생활인구 전망" head={heads.population} guide={pending} />
           <OutlookChart chart={charts[0]} guide={GUIDE.trends} />
@@ -60,6 +57,10 @@ export default function EffectOutlook({ items, selected, onPick, regionName, bas
         <figure className="reco-fig">
           <Head title="정주인구 전망" head={heads.settle} guide={pending} />
           <OutlookChart chart={charts[1]} guide={GUIDE.trends} />
+        </figure>
+        <figure className="reco-fig reco-fig-util">
+          <Head title="사용률 전·후" head={heads.util} guide={pending} />
+          <UtilBars item={selected} guide={GUIDE.usage} />
         </figure>
       </div>
     </Card>

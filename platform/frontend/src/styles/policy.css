@@ -59,7 +59,7 @@
 .reco-chip:hover { color: var(--text-primary); }
 .reco-chip[aria-pressed="true"] { border-color: var(--accent-blue); background: var(--accent-blue); color: #fff; }
 .reco-chip:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
-.reco-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; }
+.reco-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; }
 .reco-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .reco-fig figcaption { display: flex; flex-direction: column; gap: 1px; }
 .reco-fig figcaption strong { font-size: 13px; font-weight: 600; color: var(--text-primary); }
@@ -77,6 +77,10 @@
 .reco-util-fill.base { background: rgba(100, 116, 139, 0.55); }
 .reco-util-fill.after { background: var(--accent-blue); }
 .reco-util-val { font-size: 13px; font-weight: 700; white-space: nowrap; min-width: 64px; text-align: right; color: var(--text-primary); }
+/* 사용률 전·후 한 줄 — 왼쪽 머리(이름·값), 오른쪽 막대. 빈 안내는 절대 배치라 한 줄 높이를 따로 둔다. */
+.reco-fig-util { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 28px; padding-top: 16px; border-top: 1px solid var(--border-color); }
+.reco-fig-util figcaption { flex: 0 0 200px; }
+.reco-fig-util .reco-util { flex: 1 1 auto; height: auto; min-height: 36px; gap: 8px; }
 .reco-util-axis { display: flex; justify-content: space-between; margin-left: 62px; margin-right: 74px; font-size: 10.5px; color: var(--text-muted); }
 
 /* 세부 비교 — 시설마다 묶은 평탄한 표 하나. 순위·시설 칸은 세로 합침·가운데, 추천 방안 행이 위·굵게 */

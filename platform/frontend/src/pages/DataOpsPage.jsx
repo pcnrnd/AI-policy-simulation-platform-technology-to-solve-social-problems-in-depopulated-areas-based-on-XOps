@@ -15,7 +15,7 @@ import { useAppState } from "../context/AppStateContext.jsx";
 import { apiGet, apiSend } from "../lib/api.js";
 import { formatClock, formatDateTime } from "../lib/reportContent.js";
 import { filterValidationMessage } from "../lib/filterExpression.js";
-import { HTTP_METHODS, AUTH_METHODS, adapterOf, buildQuery } from "../lib/dataopsApi.js";
+import { HTTP_METHODS, AUTH_METHODS, adapterOf, buildQuery, routingSteps } from "../lib/dataopsApi.js";
 import { getScrollBehavior } from "../lib/motion.js";
 import { alertText } from "../lib/alertText.js";
 const READY_RESPONSE = `// [POST·GET·PUT·PATCH·DELETE] 요청을 전송하면 표준 REST 응답이 표시됩니다.`;
@@ -158,35 +158,26 @@ const maskToken = (token) => {
 };
 
 // 메타데이터 가상화 라우팅 단계 — 저장소 유형(RDB/NoSQL)에 따라 쿼리 언어(SQL/MQL)가 달라진다.
+// 위에서 아래로 단계 이름과 선택 결과를 한 줄씩 두고, 생성 질의문은 표 바로 아래에 둔다.
 function RoutingFlow({ method, source, adapter, queryLang }) {
-  const range = source.range;
-  const steps = [
-    { icon: "fa-paper-plane", title: `${method} 요청`, sub: "API Endpoint" },
-    {
-      icon: "fa-magnifying-glass",
-      title: "메타데이터 검색",
-      sub: `${source.source} · ${source.object}${range ? ` · ${range.column} ${range.from}~${range.to}` : ""}`
-    },
-    { icon: "fa-plug", title: "Adapter 선택", sub: adapter },
-    { icon: "fa-database", title: `${queryLang} 생성·실행`, sub: "" },
-    { icon: "fa-reply", title: "REST 응답", sub: "표준 JSON" }
-  ];
+  const rows = routingSteps(method, source, adapter, queryLang);
   return (
-    <div className="routing-flow">
-      {steps.map((s, i) => (
-        <div key={s.title} className="routing-step-wrap">
-          <div className="routing-step">
-            <i className={"fa-solid " + s.icon} aria-hidden="true"></i>
-            <div className="routing-step-title">{s.title}</div>
-            {/* sub가 비어도 단계 카드 높이는 나머지와 같아야 한다. */}
-            <div className="routing-step-sub">{s.sub || " "}</div>
-          </div>
-          {i < steps.length - 1 && (
-            <i className="fa-solid fa-chevron-right routing-arrow" aria-hidden="true"></i>
-          )}
-        </div>
-      ))}
-    </div>
+    <table className="routing-table">
+      <caption className="sr-only">요청부터 응답까지 라우팅 단계와 단계별 선택 결과</caption>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.title}>
+            <th scope="row">
+              <i className={"fa-solid " + row.icon} aria-hidden="true"></i>
+              {row.title}
+            </th>
+            <td>
+              {row.pointsDown ? <i className="fa-solid fa-arrow-down routing-down" aria-hidden="true"></i> : row.result}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
