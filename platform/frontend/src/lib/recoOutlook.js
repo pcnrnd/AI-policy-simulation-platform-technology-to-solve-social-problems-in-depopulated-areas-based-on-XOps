@@ -40,6 +40,37 @@ function backcast(points, need) {
 }
 
 /**
+ * 가로축 이름표 자리 — 시작·현재·끝 세 개. 시작은 왼쪽 끝, 끝은 오른쪽 끝에 붙이고,
+ * 현재는 구분선(기준선) 가운데에 둔다. 시작·끝 이름표와 겹치면 현재 이름표를 실제 글자 폭의 절반 이내에서만
+ * 옮겨 기준선이 글자 아래에 계속 걸리게 하고, 그래도 겹치면 현재 이름표는 기준선에 둔 채
+ * 부딪히는 시작(또는 끝) 이름표를 그리지 않는다. 분기 값·구분선 위치는 바꾸지 않는다.
+ * @param {string[]} labels 분기 이름표 전체
+ * @param {number} cur 현재 분기의 자리 번호
+ * @param {(i: number) => number} x 자리 번호 → 가로 좌표
+ * @param {number} charPx 글자 하나의 가로 폭 추정값(px) — 시작·끝과의 간격 계산에 쓴다
+ * @param {number} gap 이름표 사이 최소 간격(px)
+ * @param {((text: string) => number) | null} measure 그려지는 글자 폭을 재는 함수 — 이동 한도에만 쓴다. 없으면 추정 반폭의 0.9배
+ * @returns {{ i: number, x: number, anchor: "start" | "middle" | "end" }[]}
+ */
+export function axisLabelSlots(labels, cur, x, charPx = 7.5, gap = 6, measure = null) {
+  const last = labels.length - 1;
+  const width = (i) => labels[i].length * charPx;
+  const first = { i: 0, x: x(0), anchor: "start" };
+  const end = { i: last, x: x(last), anchor: "end" };
+  if (cur <= 0 || cur >= last) return [first, end];
+  const half = width(cur) / 2;
+  const drawn = measure?.(labels[cur]);
+  const reach = (Number.isFinite(drawn) && drawn > 0 ? drawn : width(cur) * 0.9) / 2; // 이동 한도: 실제 글자 반폭
+  const line = x(cur);
+  const lo = x(0) + width(0) + gap + half; // 시작 이름표와 간격을 두는 가장 왼쪽 가운데 위치
+  const hi = x(last) - width(last) - gap - half; // 끝 이름표와 간격을 두는 가장 오른쪽 가운데 위치
+  let center = line;
+  if (lo <= hi && line < lo && lo - line <= reach) center = lo;
+  else if (lo <= hi && line > hi && line - hi <= reach) center = hi;
+  return [center >= lo && first, { i: cur, x: center, anchor: "middle" }, center <= hi && end].filter(Boolean);
+}
+
+/**
  * 고른 사업과 관계없는 전망 바탕 — 관측 분기·반영 전 전망. 공표 통계가 없으면 null.
  * @param {{ population: { unit: string, points: object[] } | null } | null} trends usePublicTrends 결과
  * @param {{ backcast: boolean }} opts 데모 표시만 true(앞 분기 합성)

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ChartEmptyNote } from "../PendingData.jsx";
+import { axisLabelSlots } from "../../lib/recoOutlook.js";
 
 const H = 150, L = 46, R = 14, T = 20, B = 22;
 const BLUE = "var(--accent-blue)";
@@ -16,20 +17,28 @@ function niceTicks(min, max) {
 }
 const pathOf = (pts) => pts.map(([x, y], k) => `${k ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
 
-/** 상자 폭(px) — 그래프를 그 폭에 맞춰 다시 그린다. */
+const LABEL_FONT_PX = 10.5; // 가로축 이름표 글자 크기(아래 <text fontSize>와 같은 값)
+
+/** 상자 폭(px)과 가로축 이름표의 실제 글자 폭 재기 — 그래프를 그 폭에 맞춰 다시 그린다. */
 function useWidth() {
   const ref = useRef(null);
   const [width, setWidth] = useState(0);
+  const [measure, setMeasure] = useState(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
     const read = () => setWidth(el.clientWidth);
     read();
+    try { // svg 글자는 상자의 글꼴을 이어받는다. 잴 수 없으면 null(추정값 사용)
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = `${LABEL_FONT_PX}px ${getComputedStyle(el).fontFamily}`;
+      setMeasure(() => (text) => { try { return ctx.measureText(text).width; } catch { return NaN; } }); // 실패는 NaN → 추정 0.9배
+    } catch { setMeasure(null); }
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return [ref, width];
+  return [ref, width, measure];
 }
 
 /**
@@ -38,7 +47,7 @@ function useWidth() {
  * 사업이 없으면 반영 전 전망(점선)과 끝 글씨 "전망 값".
  */
 export default function OutlookChart({ chart, guide }) {
-  const [ref, width] = useWidth();
+  const [ref, width, measure] = useWidth();
   if (chart.empty) return <div className="reco-chart-box" ref={ref}><ChartEmptyNote>{guide}</ChartEmptyNote></div>;
   const W = Math.max(240, width || 240);
   const { obs, base, reflect, labels } = chart;
@@ -64,8 +73,8 @@ export default function OutlookChart({ chart, guide }) {
             <text x={L - 6} y={y(v) + 3.5} textAnchor="end" fontSize="10.5" fill="var(--text-muted)">{`${+v.toFixed(2)}만`}</text>
           </g>
         ))}
-        {[[0, "start"], [cur, "middle"], [n - 1, "end"]].map(([i, a]) => (
-          <text key={i} x={x(i)} y={H - 6} textAnchor={a} fontSize="10.5" fill="var(--text-secondary)">{labels[i]}</text>
+        {axisLabelSlots(labels, cur, x, 7.5, 6, measure).map((s) => (
+          <text key={s.i} x={s.x} y={H - 6} textAnchor={s.anchor} fontSize={LABEL_FONT_PX} fill="var(--text-secondary)">{labels[s.i]}</text>
         ))}
         {reflect && <polygon points={[...up, ...down].map((pt) => pt.map((c) => c.toFixed(1)).join(",")).join(" ")} fill="rgba(var(--accent-blue-rgb), 0.22)" />}
         <line x1={x(cur)} x2={x(cur)} y1={T - 6} y2={H - B} stroke="var(--text-muted)" strokeOpacity="0.5" strokeDasharray="2 3" />
