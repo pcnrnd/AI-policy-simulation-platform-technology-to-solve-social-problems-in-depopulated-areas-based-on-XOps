@@ -84,4 +84,29 @@ assert.doesNotMatch(dock, /demo \?|mockDataVisible/, "독은 모드에 따라 �
 assert.match(map, /부족 격자/);
 assert.match(map, /layerVis\.gap/);
 assert.match(page, /accessSummary\(/);
-console.log("accessGap: 거리·기준 거리·판정 경계값·미산정·추가·전환·되돌리기·비교 행·화면 연결 PASS");
+
+// ── 처음과 지금 표 폭: 묶음 전체 폭을 쓰고 6자리 인구·거리 값이 두 열에서 겹치지 않는다(v1.10 촬영 보정 2) ──
+// ⑦-3 예측 비교 카드의 `.sim-compare`(2칸 grid)와 이름이 겹쳐 표가 한 칸(144px)에 갇혔다 — 묶음은 자기 이름만 쓴다.
+const styles = ["components.css", "simulator.css", "policy.css", "dataops.css"].map((f) => readFileSync(join(here, "..", "styles", f), "utf-8")).join("\n");
+const rootClass = dock.match(/<div className="([^"]+)" data-slot="sim\.dock\.facility-compare">/)?.[1];
+assert.ok(rootClass, "처음과 지금 묶음 바깥 요소");
+for (const cls of rootClass.split(" ")) {
+  const rules = styles.match(new RegExp(String.raw`\.${cls}\s*\{[^}]*\}`, "g")) ?? [];
+  assert.equal(rules.length, 1, `.${cls} 규칙은 한 곳에서만 정의한다`);
+  assert.doesNotMatch(rules[0], /display:\s*(grid|flex)/, `.${cls}는 표를 칸에 가두지 않는다`);
+}
+assert.notEqual(rootClass, "sim-compare", "⑦-3 예측 비교 카드와 다른 이름");
+const tableRule = styles.match(/\.sim-compare-table\s*\{([^}]*)\}/)[1];
+assert.match(tableRule, /width:\s*100%/);
+assert.match(tableRule, /table-layout:\s*fixed/);
+// 촬영 기준 묶음 폭 300px(1280x800). 지표 열 38%, 값 두 열이 나머지를 나눈다. 12px 글자: 숫자·영문 0.65em, 쉼표·점 0.3em, 한글 1em — 촬영에서 잰 '53,962명' 55.1px에 맞춘 값(이 식으로 54.6px).
+const pct = Number(styles.match(/\.sim-compare-table tbody th\s*\{[^}]*width:\s*(\d+)%/)[1]);
+const pad = Number(styles.match(/\.sim-compare-table th,\s*\.sim-compare-table td\s*\{[^}]*padding:\s*\d+px\s+(\d+)px/)[1]);
+const valueCol = (300 * (1 - pct / 100)) / 2 - pad * 2;
+const textWidth = (s) => [...s].reduce((w, ch) => w + 12 * (/[0-9a-z]/.test(ch) ? 0.65 : /[,.]/.test(ch) ? 0.3 : 1), 0);
+const widest = [compareRows({ outsidePop: 123456, shortageCells: 123, meanKm: 123.4 }, { outsidePop: 123456, shortageCells: 123, meanKm: 123.4 }, 5)]
+  .flatMap((rows) => rows.map((r) => r.text(r.before)));
+assert.deepEqual(widest, ["123,456명", "123칸", "123.4km"], "숫자 형식은 그대로");
+assert.ok(Math.abs(textWidth("53,962명") - 55.125) < 1, "촬영 측정값과 식이 맞는다");
+for (const text of widest) assert.ok(textWidth(text) < valueCol, `${text}(${textWidth(text)}px)가 값 칸 ${valueCol}px 안에 든다`);
+console.log("accessGap: 거리·기준 거리·판정 경계값·미산정·추가·전환·되돌리기·비교 행·화면 연결·표 폭 PASS");

@@ -254,7 +254,7 @@ export default function SimulatorMap({ appData, currentRegion, setCurrentRegion,
         });
         rect.bindPopup(
           `<div style="font-family:'Inter',sans-serif;font-size:12px;">` +
-            `격자 ${cell.gridId}<br/>㎢당 인구밀도: <strong>${cell.density}</strong></div>`
+            `격자 ${cell.gridId}<br/>㎢당 인구밀도: <strong>${Math.round(cell.density)}</strong></div>`
         );
         rect.addTo(gridLayer);
       });
@@ -570,7 +570,7 @@ export function SimulatorMapDetails({ appData, currentRegion, allowSeed, note, g
             <>
               <ul>
                 {cells.pageRows.map((cell) => (
-                  <li key={cell.gridId}>격자 {cell.gridId} — ㎢당 {cell.density}명</li>
+                  <li key={cell.gridId}>격자 {cell.gridId} — ㎢당 {Math.round(cell.density)}명</li>
                 ))}
               </ul>
               <TablePager {...cells.pager} />

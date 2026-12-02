@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { boundaryGrid, clipRing, gridDensity, ringAreaKm2 } from "./regionGrid.js";
+import { boundaryGrid, clipRing, gridDensity, ringAreaKm2, scaleToPopulation } from "./regionGrid.js";
+import { ANALYSIS_ALL, accessSummary, radiusKmOf } from "./accessGap.js";
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} ≉ ${b}`);
 const box = [[0, 0], [1, 1]]; // [[남, 서], [북, 동]]
@@ -95,4 +96,40 @@ function insidePart(pt, rings) {
   return inRing(rings[0]) && !rings.slice(1).some(inRing);
 }
 
-console.log("regionGrid: 오목 해안 두 조각·작은 섬·덮는 땅·떨어진 땅·두 섬·구멍·ID·면적·대표점·옛 밀도 식·지도/상세표 공유 PASS");
+// ── 지역 인구 맞춤(v1.10 보정 2): 칸 인구 합 = 시연 자료 지역 인구, 칸별 분포 비율은 그대로 ──
+// 비율 = 지역 인구 ÷ 전체 격자 조각 인구 합을 모든 칸의 밀도·인구에 곱한다. 반올림은 표시할 때만.
+const raw = [{ gridId: "A", density: 10, areaKm2: 2, population: 20 }, { gridId: "B", density: 30, areaKm2: 1, population: 30 }];
+const scaled = scaleToPopulation(raw, 100);
+assert.deepEqual(scaled.map((c) => [c.density, c.population]), [[20, 40], [60, 60]]);
+assert.equal(raw[0].population, 20, "원본 칸은 바꾸지 않는다");
+near(scaled[0].population / scaled[1].population, raw[0].population / raw[1].population, 1e-12);
+assert.deepEqual(scaleToPopulation(raw, undefined), raw, "지역 인구가 없으면 그대로");
+assert.deepEqual(scaleToPopulation([], 100), [], "칸이 없으면 빈 결과");
+const regions = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "assets", "mock_data.json"), "utf-8")).regions;
+const fixtures = {
+  namwon: { type: "Polygon", coordinates: [sq(127.2, 35.3, 0.45), [...sq(127.3, 35.4, 0.1)].reverse()] },
+  shinan: { type: "MultiPolygon", coordinates: [[sq(126.0, 34.8, 0.2)], [sq(126.6, 34.8, 0.2)], [sq(126.395, 34.405, 0.004)]] }
+};
+for (const [id, geometry] of Object.entries(fixtures)) {
+  const r = regions.find((x) => x.id === id);
+  const g = boundaryGrid(r, geometry, 16);
+  const total = g.reduce((sum, c) => sum + c.population, 0);
+  near(total, r.population, r.population * 1e-9);
+  for (const c of g) near(c.population, c.density * c.areaKm2, 1e-6);
+  const facility = { id: "f", type: "임대주택", lat: g[0].point.lat, lng: g[0].point.lng };
+  for (const facilities of [[], [facility]]) {
+    const outside = accessSummary(g, facilities, radiusKmOf(r), ANALYSIS_ALL).outsidePop;
+    assert.ok(outside <= r.population * (1 + 1e-9), `${id} 기준 거리 밖 인구 ${outside} ≤ 지역 인구 ${r.population}`);
+  }
+  // 분포 비율: 칸 밀도 ÷ 합성 밀도(맞추기 전)가 모든 칸에서 같다
+  const rows = Math.max(...g.map((c) => c.row)) + 1, cols = Math.max(...g.map((c) => c.col)) + 1;
+  const ratios = g.map((c) => c.density / gridDensity(r, c.row, c.col, rows, cols));
+  for (const k of ratios) near(k, ratios[0], 1e-9);
+}
+// 지도 팝업·상세 목록은 같은 조정값을 반올림해서만 보인다
+const mapSrc = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "components", "SimulatorMap.jsx"), "utf-8");
+assert.match(mapSrc, /fillColor: densityColor\(cell\.density\)/);
+assert.equal((mapSrc.match(/Math\.round\(cell\.density\)/g) ?? []).length, 2);
+assert.doesNotMatch(mapSrc, /\$\{cell\.density\}|\{cell\.density\}명/);
+
+console.log("regionGrid: 오목 해안 두 조각·작은 섬·덮는 땅·떨어진 땅·두 섬·구멍·ID·면적·대표점·옛 밀도 식·지역 인구 맞춤·지도/상세표 공유 PASS");

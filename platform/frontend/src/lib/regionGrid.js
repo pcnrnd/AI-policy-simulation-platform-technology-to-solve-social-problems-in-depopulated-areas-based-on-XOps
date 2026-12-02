@@ -181,7 +181,19 @@ function interiorPoint(rings) {
 }
 
 /**
+ * 지역 인구 맞춤 — 칸 인구 합이 지역 인구와 같도록 모든 칸의 밀도·인구에 같은 비율(지역 인구 ÷ 칸 인구 합)을 곱한다.
+ * 칸별 분포 비율은 그대로이고 반올림은 표시할 때만 한다. 지역 인구나 칸 인구 합이 없으면 그대로 돌려준다.
+ */
+export function scaleToPopulation(cells, population) {
+  const total = cells.reduce((sum, c) => sum + c.population, 0);
+  if (!(population > 0) || !(total > 0)) return cells;
+  const k = population / total;
+  return cells.map((c) => ({ ...c, density: c.density * k, population: c.population * k }));
+}
+
+/**
  * 경계 격자 — 외접 사각형을 긴 변 `cells`칸의 정사각(㎞) 칸으로 나누고, 칸마다 경계와 겹친 땅 조각을 담는다.
+ * 칸 인구 = 합성 밀도 × 조각 면적을 지역 인구(시연 자료 regions.population)에 맞춘 값(scaleToPopulation).
  * @param {{ id: string, population: number, riskIndex: number }} region
  * @param {{ type: string, coordinates: any }} geometry GeoJSON Polygon·MultiPolygon([경도, 위도])
  * @returns {{ gridId: string, row: number, col: number, bounds: number[][], parts: number[][][][], areaKm2: number,
@@ -232,5 +244,5 @@ export function boundaryGrid(region, geometry, cells = GRID_CELLS) {
       });
     }
   }
-  return out;
+  return scaleToPopulation(out, region.population);
 }

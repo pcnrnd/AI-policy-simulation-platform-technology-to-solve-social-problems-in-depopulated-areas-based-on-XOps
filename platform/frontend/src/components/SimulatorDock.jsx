@@ -289,7 +289,7 @@ function FacilityCompare({ lockText, types, analysisTypes, analysisType, onAnaly
   const locked = Boolean(lockText);
   const convertTitle = locked ? lockText : !targets.length ? "전환할 시설이 없습니다." : undefined;
   return (
-    <div className="sim-compare" data-slot="sim.dock.facility-compare">
+    <div className="sim-facility-compare" data-slot="sim.dock.facility-compare">
       <div className="sim-var-group-label">
         <i className="fa-solid fa-scale-balanced" aria-hidden="true"></i> 처음과 지금
       </div>
