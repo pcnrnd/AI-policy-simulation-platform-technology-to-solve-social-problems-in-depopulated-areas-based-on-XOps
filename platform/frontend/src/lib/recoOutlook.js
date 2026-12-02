@@ -41,8 +41,9 @@ function backcast(points, need) {
 
 /**
  * 가로축 이름표 자리 — 시작·현재·끝 세 개. 시작은 왼쪽 끝, 끝은 오른쪽 끝에 붙이고,
- * 현재는 구분선 가운데에 두되 두 이름표와 겹치면 둘 사이 빈 칸 안으로 옮긴다(관측 분기가 적을 때).
- * 빈 칸이 모자라면 현재 이름표는 그리지 않는다. 분기 값·구분선 위치는 바꾸지 않는다.
+ * 현재는 구분선(기준선) 가운데에 둔다. 시작·끝 이름표와 겹치면 현재 이름표를 글자 폭의 절반 이내에서만
+ * 옮겨 기준선이 글자 아래에 계속 걸리게 하고, 그래도 겹치면 현재 이름표는 기준선에 둔 채
+ * 부딪히는 시작(또는 끝) 이름표를 그리지 않는다. 분기 값·구분선 위치는 바꾸지 않는다.
  * @param {string[]} labels 분기 이름표 전체
  * @param {number} cur 현재 분기의 자리 번호
  * @param {(i: number) => number} x 자리 번호 → 가로 좌표
@@ -53,12 +54,17 @@ function backcast(points, need) {
 export function axisLabelSlots(labels, cur, x, charPx = 7.5, gap = 6) {
   const last = labels.length - 1;
   const width = (i) => labels[i].length * charPx;
-  const slots = [{ i: 0, x: x(0), anchor: "start" }, { i: last, x: x(last), anchor: "end" }];
-  if (cur <= 0 || cur >= last) return slots;
-  const from = x(0) + width(0) + gap + width(cur) / 2;
-  const to = x(last) - width(last) - gap - width(cur) / 2;
-  if (from > to) return slots;
-  return [slots[0], { i: cur, x: Math.min(Math.max(x(cur), from), to), anchor: "middle" }, slots[1]];
+  const first = { i: 0, x: x(0), anchor: "start" };
+  const end = { i: last, x: x(last), anchor: "end" };
+  if (cur <= 0 || cur >= last) return [first, end];
+  const half = width(cur) / 2;
+  const line = x(cur);
+  const lo = x(0) + width(0) + gap + half; // 시작 이름표와 간격을 두는 가장 왼쪽 가운데 위치
+  const hi = x(last) - width(last) - gap - half; // 끝 이름표와 간격을 두는 가장 오른쪽 가운데 위치
+  let center = line;
+  if (lo <= hi && line < lo && lo - line <= half) center = lo;
+  else if (lo <= hi && line > hi && line - hi <= half) center = hi;
+  return [center >= lo && first, { i: cur, x: center, anchor: "middle" }, center <= hi && end].filter(Boolean);
 }
 
 /**
