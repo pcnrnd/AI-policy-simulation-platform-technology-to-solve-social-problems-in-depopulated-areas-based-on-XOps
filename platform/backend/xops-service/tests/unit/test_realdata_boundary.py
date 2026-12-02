@@ -129,3 +129,29 @@ def test_boundary_route_error_envelope(
     assert response.status_code == 200
     assert body["status"] == "error"
     assert body["data"] is None
+
+
+# 화면은 경계를 시연 자료(데모 표시)에서만 받으며, 그때 요청 머리에 X-Data-Mode: mock이 붙는다.
+# 데이터 모드 미들웨어가 mock의 /realdata/ 경로를 404로 막아 신안·남원 경계가 화면에 오지 않았다(v1.10 촬영).
+@pytest.mark.parametrize("region", ["namwon", "shinan"])
+@pytest.mark.parametrize("mode", ["mock", "real"])
+def test_boundary_route_answers_in_both_data_modes(
+    client: TestClient, auth_headers: dict[str, str], monkeypatch: pytest.MonkeyPatch, region: str, mode: str
+) -> None:
+    monkeypatch.setattr(
+        realdata_module,
+        "fetch_boundary",
+        lambda region_id: {"region_id": region_id, "adm_code": "x", "adm_name": "y", "geometry": _SQUARE},
+    )
+    response = client.get(_URL.format(region), headers={**auth_headers, "X-Data-Mode": mode})
+
+    assert response.status_code == 200
+    assert response.json()["data"]["geometry"]["coordinates"]
+
+
+def test_mock_mode_still_blocks_other_realdata_paths(client: TestClient, auth_headers: dict[str, str]) -> None:
+    # 경계만 두 모드 공용이고, 실측 값이 있는 나머지 /realdata/ 경로는 데모 표시에서 계속 막힌다.
+    response = client.get("/api/v3/realdata/models", headers={**auth_headers, "X-Data-Mode": "mock"})
+    assert response.status_code == 404
+    response = client.get("/api/v3/realdata/boundary-extra/namwon", headers={**auth_headers, "X-Data-Mode": "mock"})
+    assert response.status_code == 404
