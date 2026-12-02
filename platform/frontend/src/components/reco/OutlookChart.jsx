@@ -32,7 +32,7 @@ function useWidth() {
     try { // svg 글자는 상자의 글꼴을 이어받는다. 잴 수 없으면 null(추정값 사용)
       const ctx = document.createElement("canvas").getContext("2d");
       ctx.font = `${LABEL_FONT_PX}px ${getComputedStyle(el).fontFamily}`;
-      setMeasure(() => (text) => ctx.measureText(text).width);
+      setMeasure(() => (text) => { try { return ctx.measureText(text).width; } catch { return NaN; } }); // 실패는 NaN → 추정 0.9배
     } catch { setMeasure(null); }
     const ro = new ResizeObserver(read);
     ro.observe(el);
