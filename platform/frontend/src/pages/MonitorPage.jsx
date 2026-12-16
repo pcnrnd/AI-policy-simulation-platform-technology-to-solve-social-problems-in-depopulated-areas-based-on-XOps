@@ -632,7 +632,7 @@ export default function MonitorPage() {
   const seedOutlierRows = driftInjected
     ? [
         { time: ago(1), target: "남원시 데이터 (스마트팜 소득)", z: "3.45", outlier: true },
-        { time: ago(2), target: "신안군 데이터 (임대주택 활용도)", z: "2.89", outlier: true },
+        { time: ago(2), target: "신안군 데이터 (임대주택 활용도)", z: "3.29", outlier: true },
         { time: ago(29), target: "남원시 데이터", z: "1.24", outlier: false }
       ]
     : [
@@ -649,21 +649,12 @@ export default function MonitorPage() {
     z: Number.isFinite(o.z) ? Number(o.z).toFixed(2) : NO_VALUE,
     outlier: true
   }));
-  const outlierRows = measuredOutlierRows ?? (allowSeed ? seedOutlierRows : []);
+  const outlierMeasured = measuredOutlierRows != null && !(allowSeed && driftInjected);
+  const outlierRows = outlierMeasured ? measuredOutlierRows : allowSeed ? seedOutlierRows : [];
   const outlierList = usePager(outlierRows, undefined, modelTarget);
-  const outlierMeasured = measuredOutlierRows != null;
-  const outlierCount = outlierMeasured
-    ? `${measuredOutlierRows.length}건`
-    : isRealdata
-      ? // 실데이터 계열에는 Z-score 판정 입력(학습 실행 Accuracy 계열)이 없다. "값 없음"이 아니라
-        // 실측 계열에서 검출된 이상값이 0건이라는 뜻이므로 0건으로 적고 근거를 배지로 밝힌다.
-        "0건"
-      : allowSeed
-        ? driftInjected
-          ? "3건"
-          : "0건"
-        : NO_VALUE;
-  const outlierAlerting = outlierMeasured ? measuredOutlierRows.length > 0 : allowSeed && driftInjected;
+  const detectedCount = outlierRows.filter((row) => row.outlier).length;
+  const outlierCount = outlierMeasured || isRealdata || allowSeed ? `${detectedCount}건` : NO_VALUE;
+  const outlierAlerting = detectedCount > 0;
   const outlierCountColor = outlierAlerting ? "var(--accent-red)" : "var(--text-primary)";
   // 수집 상태 — 성능·설명 API 결과와 문구를 일치시킨다(실패 시 데이터 소스 정상 수신을 주장하지 않음).
   // 색상 외 아이콘 형태로도 상태를 구분한다(§9 A11Y-06 · §10 UI-01).
