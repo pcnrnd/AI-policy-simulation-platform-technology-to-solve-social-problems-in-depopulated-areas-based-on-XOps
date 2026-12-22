@@ -73,6 +73,7 @@ def notebook_violations(document: dict) -> list[str]:
 
 
 def tracked_paths(root: Path = ROOT) -> list[str]:
+    """Return the paths tracked by Git in the given repository."""
     data = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z"])
     return [path for path in data.decode("utf-8").split("\0") if path]
 

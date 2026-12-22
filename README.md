@@ -6,7 +6,7 @@
 ## Overall architecture 
 ![alt text](./README_img/image.png)
 
-## DataOps acrhitecture
+## DataOps architecture
 ![alt text](./README_img/image-1.png)
 
 ## Data virtualization architecture
