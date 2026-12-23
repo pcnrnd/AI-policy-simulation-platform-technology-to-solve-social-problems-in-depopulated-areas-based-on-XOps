@@ -1,0 +1,750 @@
+/* ===== DataOps 스키마 API — 카탈로그 / API 빌더 ===== */
+
+/* 과제 항목명 표기 — "데이터 라이프사이클 관리(DataOps) · 빅데이터 관리 아카이빙" */
+.dataops-page-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.dataops-page-sub > i {
+  color: var(--accent-blue);
+}
+
+/* DataOps 워크플로우(DAG) 실행 상태 — 한 줄 상태 바 */
+.workflow-statusbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 7px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface-hover);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.workflow-statusbar code {
+  color: var(--accent-purple-text);
+  font-size: 11px;
+}
+.workflow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent-teal);
+  flex-shrink: 0;
+}
+
+/* 카탈로그 검색 행 */
+.catalog-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.catalog-search-row > i {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.catalog-search-row .input-control {
+  max-width: 360px;
+}
+
+.catalog-result-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  min-height: 28px;
+  margin-bottom: var(--space-s);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.catalog-reg-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+/* ===== 신규 아카이브 등록 폼 — 라이프사이클 "메타데이터 등록" 단계 ===== */
+.archive-reg-form {
+  border: 1px dashed var(--accent-blue);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  background: rgba(var(--accent-blue-rgb), 0.04);
+}
+.archive-reg-head {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+.archive-reg-head i {
+  color: var(--accent-blue);
+  margin-right: 6px;
+}
+.archive-reg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 12px;
+}
+.archive-reg-grid .field-inline span {
+  flex: 0 0 86px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.archive-reg-grid .field-inline .select-control {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding-left: 0;
+}
+.archive-reg-desc {
+  grid-column: span 2;
+}
+.archive-reg-sub-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 14px 0 6px;
+}
+.archive-reg-sub-label span {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.archive-reg-col-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr 34px;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.archive-reg-field {
+  min-width: 0;
+  margin: 0;
+}
+.archive-reg-field > span {
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.field-error {
+  display: block;
+  margin: var(--space-xs) 0 var(--space-s);
+  color: var(--accent-red);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.archive-reg-grid > .field-error {
+  grid-column: 1 / -1;
+}
+.archive-reg-col-del {
+  padding: 4px 0;
+  font-size: 11px;
+}
+.archive-reg-col-add {
+  padding: 4px 12px;
+  font-size: 11px;
+}
+.archive-reg-range-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 8px;
+  max-width: 560px;
+}
+.archive-reg-error {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--accent-red);
+}
+.archive-reg-error i {
+  margin-right: 4px;
+}
+.archive-reg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+@media (max-width: 900px) {
+  .archive-reg-grid {
+    grid-template-columns: 1fr;
+  }
+  .archive-reg-desc {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .catalog-search-row,
+  .archive-reg-actions,
+  .builder-action-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .catalog-reg-btn {
+    width: 100%;
+    margin-left: 0;
+  }
+  .archive-reg-col-row,
+  .archive-reg-range-row,
+  .builder-control-grid,
+  .builder-paging-grid {
+    grid-template-columns: 1fr;
+    max-width: none;
+  }
+  .archive-reg-col-del {
+    width: 100%;
+  }
+  .archive-reg-actions .btn,
+  .builder-action-row .btn {
+    width: 100%;
+  }
+  .auth-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .control-field.is-compact .select-control,
+  .auth-controls .btn {
+    width: 100%;
+  }
+}
+
+/* 사용자 등록 아카이브 칩 + 행 삭제 버튼 */
+.catalog-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-teal);
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  vertical-align: middle;
+}
+.catalog-row-del {
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 10px;
+  vertical-align: middle;
+}
+
+/* 카탈로그 태그 칩 */
+.catalog-tag-chip {
+  display: inline-block;
+  white-space: nowrap; /* 태그 글자 중간 줄바꿈 금지 — 칩 단위로만 다음 줄로 */
+  margin-left: 6px;
+  font-size: 10px;
+  color: var(--accent-purple-text);
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  border-radius: 999px;
+  padding: 1px 7px;
+  vertical-align: middle;
+}
+
+/* 데이터 라이프사이클 칩 라인 — 수집→적재(아카이빙)→메타데이터 등록→API 제공 */
+.lifecycle-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.lifecycle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-hover);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.lifecycle-chip > i {
+  color: var(--accent-blue);
+  font-size: 10px;
+}
+.lifecycle-arrow {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+/* STEP ①→②→③ 순차 스테이지(.pl-stage 재사용) 구조.
+   STEP ③ 내부만 좌(요청 구성)|우(응답) 분할로 가로 폭을 활용 */
+.dataops-builder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px;
+  align-items: stretch;
+}
+/* 같은 줄 두 카드 높이를 맞춘다 — 응답 영역이 남은 높이를 채우고 긴 응답은 안에서 스크롤 */
+.dataops-resp-card {
+  display: flex;
+  flex-direction: column;
+}
+.dataops-builder-grid .api-response {
+  flex: 1 1 auto;
+  height: 0;
+  min-height: 380px;
+}
+@media (max-width: 1100px) {
+  .dataops-builder-grid {
+    grid-template-columns: 1fr;
+  }
+  .dataops-builder-grid .api-response {
+    min-height: 220px;
+  }
+}
+
+/* 빌드·등록 + 전송 버튼 행 */
+.builder-action-row {
+  display: flex;
+  gap: 8px;
+}
+.builder-action-row .btn-secondary {
+  flex: 1;
+}
+.builder-action-row .btn-primary {
+  flex: 1.6;
+}
+
+/* 발급 API 목록 — 호출 행 강조 + 인라인 응답 행 */
+.built-row-active td {
+  background-color: rgba(var(--accent-blue-rgb), 0.06);
+}
+.built-resp-row td {
+  padding: 12px 16px 16px;
+  background-color: rgba(var(--accent-blue-rgb), 0.04);
+}
+.built-resp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.built-resp-head i {
+  color: var(--accent-blue);
+  margin-right: 4px;
+}
+.built-resp-pre {
+  height: auto;
+  min-height: 120px;
+  max-height: 300px;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 응답 출처 칩 — 빌더 전송 / 발급 API 호출 구분 */
+.resp-origin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent-blue);
+  background: rgba(var(--accent-blue-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-blue-rgb), 0.25);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 발급된 API 목록 — STEP ③ 하단 전체 폭 */
+.dataops-built-card {
+  margin-top: 24px;
+}
+
+/* 단계 하단 "다음 단계" 이동 버튼 행 */
+.stage-next-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+/* 카탈로그에서 현재 API 대상으로 선택된 소스 표시 */
+.catalog-selected-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-blue);
+  background: rgba(var(--accent-blue-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-blue-rgb), 0.3);
+  vertical-align: middle;
+}
+
+/* 1280 폭에서 카탈로그 표가 넘치지 않게 긴 객체명·수집 범위는 칸 폭(132px) 안에서 줄바꿈 */
+.catalog-table th {
+  white-space: nowrap;
+}
+/* 9열 표 — 좌우 여백을 줄여 1280 폭 카드(약 900px) 안에 맞춘다. */
+.catalog-table th,
+.catalog-table td {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.catalog-cell-clip {
+  display: inline-block;
+  max-width: 132px;
+  overflow-wrap: anywhere; /* 자르지 않고 칸 폭 안에서 줄바꿈(전체 값이 보이게) */
+  white-space: normal;
+  vertical-align: middle;
+}
+
+/* 데이터 소스 카탈로그 선택 행 */
+.catalog-table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+.catalog-table tbody tr:hover {
+  background-color: var(--surface-hover);
+}
+.catalog-row-active,
+.catalog-table tbody tr.catalog-row-active:hover {
+  background-color: rgba(var(--accent-blue-rgb), 0.1);
+  box-shadow: inset 3px 0 0 var(--accent-blue);
+}
+
+/* API 빌더 섹션 그룹 */
+.builder-section {
+  margin-bottom: 16px;
+}
+
+.builder-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+/* 저장소별 쿼리 언어 칩 — RDB(SQL)는 파랑, MongoDB(MQL)는 보라로 구분 */
+.query-lang-chip {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-blue);
+  background: rgba(59, 130, 246, 0.1);
+}
+.query-lang-chip.is-mql {
+  color: var(--accent-purple-text);
+  background: rgba(139, 92, 246, 0.12);
+}
+
+.auth-box {
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px;
+}
+.auth-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-s);
+  flex-shrink: 0;
+}
+.control-field {
+  min-width: 0;
+  margin: 0;
+}
+.control-field > span {
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.control-field.is-compact .select-control {
+  width: 110px;
+  padding: 6px 8px;
+}
+.builder-control-grid {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.45fr) minmax(0, 1.55fr);
+  gap: var(--space-s);
+  margin-bottom: var(--space-s);
+}
+/* 정렬 컬럼 | page | page_size — 같은 줄 입력칸은 같은 높이(select·input 공통 패딩)로 아래끝을 맞춘다. */
+.builder-paging-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-s);
+  margin-bottom: var(--space-s);
+}
+.builder-paging-grid .select-control,
+.builder-paging-grid .input-control {
+  height: 44px;
+}
+
+.token-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--accent-purple-text);
+  word-break: break-all;
+  line-height: 1.4;
+}
+.token-line .token-copy-btn {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  font-size: 11px;
+}
+
+/* 라벨이 붙은 인라인 숫자 필드 */
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--input-bg);
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  padding: 0 10px;
+}
+.field-inline > span {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: "Courier New", monospace;
+  flex-shrink: 0;
+}
+.field-inline .input-control {
+  border: none;
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+}
+.field-inline:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px rgba(var(--accent-blue-rgb), 0.15);
+}
+
+/* 메타데이터 가상화 라우팅 — 단계 이름 | 선택 결과 세로 표 */
+.routing-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface-hover);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.routing-table th,
+.routing-table td {
+  padding: 6px 12px;
+  text-align: left;
+  vertical-align: middle;
+  border-top: 1px solid var(--border-color);
+  word-break: keep-all;
+  line-height: 1.4;
+}
+
+.routing-table tr:first-child th,
+.routing-table tr:first-child td {
+  border-top: none;
+}
+
+.routing-table th {
+  width: 150px;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.routing-table th > i {
+  width: 16px;
+  margin-right: 8px;
+  text-align: center;
+  color: var(--accent-blue);
+}
+
+.routing-table td {
+  color: var(--text-secondary);
+}
+
+.routing-down {
+  color: var(--text-muted);
+}
+
+/* SQL 미리보기 / API 응답 */
+.sql-preview {
+  margin: 0;
+  height: 84px;
+  padding: 12px;
+  color: #fcd34d;
+  background-color: #040810;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  overflow: auto;
+}
+
+.api-response {
+  margin: 0;
+  height: 200px;
+  padding: 12px;
+  color: #6ee7b7;
+  background-color: #040810;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  overflow-y: auto;
+}
+
+/* 라이트 테마: 콘솔류는 어둡게 유지하되 테두리만 보강 */
+:root[data-theme="light"] .sql-preview,
+:root[data-theme="light"] .api-response {
+  border: 1px solid var(--border-color);
+}
+
+/* 카탈로그 행 전체가 소스 선택 영역 — 이름 텍스트만 눌리면 행을 눌러도 반응이 없어
+   "선택이 안 된다"로 읽힌다. 행 안의 삭제 버튼은 onClick 에서 전파를 막는다. */
+.catalog-row-select {
+  cursor: pointer;
+}
+
+.catalog-row-select:hover td {
+  background-color: rgba(var(--accent-blue-rgb), 0.05);
+}
+
+/* 저장소 왕복이 실패해 스텁으로 내려간 응답의 사유 — 값이 실조회처럼 보이지 않게 명시한다. */
+.dataops-degrade-note {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--accent-orange);
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--accent-orange);
+  background-color: rgba(var(--accent-orange-rgb), 0.06);
+}
+
+/* ── STEP③ 필터 조건 편집기 ────────────────────────────────────────────
+   백엔드 문법(`컬럼 연산자 값` 을 AND 로 결합, 최대 5개)을 한 행 = 한 조건으로 나타낸다.
+   행 앞의 WHERE·AND 표기는 생성 SQL과 같은 순서로 읽히게 하는 안내 표시다. */
+.filter-builder {
+  margin-bottom: var(--space-s);
+}
+.filter-builder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin-bottom: var(--space-xs);
+}
+.filter-builder-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.filter-mode-toggle {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.filter-mode-toggle[aria-pressed="true"] {
+  background: var(--surface-hover);
+  text-decoration: underline;
+}
+.filter-row-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.filter-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1.2fr) 88px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+}
+/* 결합 표기는 읽기 전용 라벨 — 값 입력과 혼동되지 않게 코드체·저채도로 둔다. */
+.filter-row-join {
+  color: var(--text-muted);
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  text-align: right;
+}
+.filter-row-op {
+  font-family: "Courier New", monospace;
+}
+.filter-row-del {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+.filter-builder-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin-top: var(--space-xs);
+}
+.filter-row-add {
+  padding: 4px 12px;
+  font-size: 11px;
+}
+.filter-limit-note,
+.filter-empty-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+@media (max-width: 600px) {
+  /* 좁은 폭에서는 결합 표기를 행 위로 올리고 컬럼·연산자·값을 세로로 쌓는다. */
+  .filter-row {
+    grid-template-columns: 1fr auto;
+  }
+  .filter-row-join {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  .filter-row .select-control,
+  .filter-row .input-control {
+    grid-column: 1 / -1;
+  }
+  .filter-row-del {
+    grid-column: 1 / -1;
+  }
+}
+.training-dataset-table { table-layout: fixed; width: 100%; }
+.training-dataset-table th, .training-dataset-table td { padding: 12px 8px; white-space: nowrap; }
+.training-dataset-table td > span { display: block; min-width: 0; overflow-wrap: anywhere; white-space: normal; } /* 자르지 않고 칸 안에서 줄바꿈 */
+.training-dataset-actions .btn { padding: 4px 8px; font-size: 12px; }
+.training-registration-detail code { overflow-wrap: anywhere; }
