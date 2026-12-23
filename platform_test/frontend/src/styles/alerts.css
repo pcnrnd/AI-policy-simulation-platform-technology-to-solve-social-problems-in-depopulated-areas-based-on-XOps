@@ -1,0 +1,121 @@
+#popup-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 1000;
+}
+
+body.drawer-open #popup-container {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 헤더 벨 알림 드롭다운 */
+.alert-badge-container {
+  position: relative;
+}
+.notif-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  max-height: min(380px, calc(100dvh - var(--header-height) - 24px));
+  overflow-y: auto;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: var(--popup-shadow);
+  backdrop-filter: blur(12px);
+  z-index: 1100;
+  animation: fadeIn 0.15s ease-out;
+}
+.notif-head {
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+}
+.notif-empty {
+  padding: 18px 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+}
+.notif-item:last-child {
+  border-bottom: none;
+}
+.notif-item > i {
+  font-size: 13px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+.notif-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.notif-msg {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-top: 2px;
+  word-break: keep-all;
+}
+.notif-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.alert-popup {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--accent-red);
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: var(--popup-shadow), var(--glow-shadow-red);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: slideInRight 0.3s ease-out forwards;
+  min-width: 320px;
+  max-width: calc(100vw - 24px);
+}
+
+/* 시스템 안내(세션 복귀 등)는 경보가 아니므로 빨간 테두리·광채 대신 파랑. */
+.alert-popup--system {
+  border-color: var(--accent-blue);
+  box-shadow: var(--popup-shadow);
+}
+
+@media (max-width: 480px) {
+  .notif-dropdown {
+    max-height: calc(100dvh - 118px);
+  }
+  #popup-container {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+  }
+  .alert-popup {
+    width: 100%;
+    min-width: 0;
+  }
+}

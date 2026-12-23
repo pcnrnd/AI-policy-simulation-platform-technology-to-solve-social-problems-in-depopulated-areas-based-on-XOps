@@ -1,0 +1,180 @@
+/* 실데이터 연계(R3·R4) 신규 패널 전용 스타일 — 기존 mock-data-output/data-values-source
+   규약과 tokens.css 변수만 사용한다. 값 자체의 표시/숨김은 layout.css의 데모 스위치가 담당한다. */
+
+.realdata-panel .realdata-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* 재학습 파이프라인 카드 안의 빠른 학습 구획 */
+.quick-train {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface-hover);
+}
+.quick-train-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.quick-train-head i {
+  color: var(--accent-blue);
+}
+.quick-train-scope {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.quick-train .realdata-controls {
+  margin-bottom: 4px;
+}
+
+.realdata-panel .realdata-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.realdata-panel .realdata-field select,
+.realdata-panel .realdata-field input {
+  min-width: 180px;
+  padding: 5px 8px;
+  font-size: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: inherit;
+}
+
+.realdata-panel .realdata-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 6px 0;
+}
+
+.realdata-panel .realdata-error {
+  font-size: 12px;
+  color: var(--accent-red);
+  margin: 6px 0;
+}
+
+.realdata-panel .realdata-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  font-size: 10px;
+  border-radius: 999px;
+}
+
+.realdata-panel .realdata-badge-warn {
+  color: var(--accent-orange);
+  background: rgba(var(--accent-orange-rgb), 0.08);
+}
+
+.realdata-panel .realdata-shap {
+  max-width: 520px;
+  margin: 8px 0 16px;
+}
+
+/* ── 실데이터 분석(R5) 4구획: 현황/진단/예측/대응 후보 ── */
+.realdata-panel .realdata-analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+@media (max-width: 720px) {
+  .realdata-panel .realdata-analysis-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.realdata-panel .realdata-quadrant {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--bg-card);
+}
+
+.realdata-panel .realdata-quadrant h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.realdata-panel .realdata-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.realdata-panel .realdata-metric:last-child {
+  border-bottom: none;
+}
+
+.realdata-panel .realdata-metric-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.realdata-panel .realdata-metric-value {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.realdata-panel .realdata-metric-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.realdata-panel .realdata-findings,
+.realdata-panel .realdata-candidates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.realdata-panel .realdata-finding,
+.realdata-panel .realdata-candidate {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.realdata-panel .realdata-limitations {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.realdata-panel .realdata-forecast-model {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.realdata-panel .realdata-forecast-model:last-child {
+  border-bottom: none;
+}
+
+.realdata-panel .realdata-candidate .realdata-badge {
+  color: var(--accent-teal);
+  background: rgba(var(--accent-teal-rgb), 0.1);
+}
