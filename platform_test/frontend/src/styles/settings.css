@@ -1,0 +1,232 @@
+/* ===== 사이드바 설정(톱니바퀴) 패널 ===== */
+
+.settings-panel {
+  position: relative;
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+
+.settings-gear-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.settings-gear-btn:hover,
+.settings-gear-btn.active {
+  color: var(--text-primary);
+  background-color: var(--surface-hover);
+}
+
+.settings-gear-btn i {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+  transition: transform var(--transition-normal);
+}
+
+.settings-gear-btn:hover i,
+.settings-gear-btn.active i {
+  transform: rotate(60deg);
+}
+
+/* 팝오버 */
+.settings-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
+  padding: 14px;
+  z-index: 200;
+  animation: settingsPopIn 0.18s ease-out;
+}
+
+@keyframes settingsPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-popover-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-row-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.settings-row-desc {
+  margin: 2px 0 6px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* 세로 스택 행(버튼 + 설명) — 고대비 라이트 모드 */
+.settings-row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.settings-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.settings-row-label i {
+  width: 16px;
+  text-align: center;
+  color: var(--accent-orange);
+}
+
+/* ===== 다크/라이트 토글 스위치 ===== */
+.theme-switch {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.theme-switch-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 56px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #0b1224;
+  border: 1px solid var(--border-color);
+  transition: background var(--transition-normal);
+}
+
+.theme-switch.is-light .theme-switch-track {
+  background: #dbe4f0;
+}
+
+.theme-switch-icon {
+  font-size: 11px;
+  z-index: 1;
+}
+
+.theme-switch-icon.icon-moon {
+  color: #cbd5e1;
+}
+
+.theme-switch-icon.icon-sun {
+  color: #f59e0b;
+}
+
+.theme-switch-thumb {
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--grad-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transform: translateY(-50%);
+  transition: transform var(--transition-normal);
+}
+
+.theme-switch.is-light .theme-switch-thumb {
+  transform: translate(28px, -50%);
+}
+
+.theme-switch:focus-visible .theme-switch-track {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ===== 목업 데이터 ON/OFF 스위치 ===== */
+/* 트랙·썸은 테마 스위치를 재사용하고, 아이콘 대신 상태 텍스트를 얹는다. */
+.mock-switch .theme-switch-track {
+  /* OFF: 썸이 왼쪽에 있으므로 상태 텍스트는 오른쪽 */
+  justify-content: flex-end;
+  background: var(--input-bg);
+}
+
+.mock-switch.is-on .theme-switch-track {
+  justify-content: flex-start;
+  background: rgba(var(--accent-teal-rgb), 0.22);
+}
+
+.mock-switch.is-on .theme-switch-thumb {
+  transform: translate(28px, -50%);
+}
+
+.mock-switch-state {
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.mock-switch.is-on .mock-switch-state {
+  color: var(--accent-teal);
+}
+
+/* 라이트 테마 보정 — 흰 팝오버 위에서 트랙 경계와 ON 상태 텍스트가 묻히는 문제.
+   OFF 트랙은 --input-bg 가 팝오버와 같은 흰색(1.00:1)이라 테두리가 유일한 경계인데,
+   기본 --border-color 는 1.23:1 에 그친다. ON 상태 텍스트도 --accent-teal(#047857)이
+   22% 틴트 트랙 위에서 3.99:1 로, 10px 텍스트 기준 4.5:1 에 못 미친다.
+   ON 의미색은 트랙 틴트가 계속 전달하므로 텍스트만 본문색으로 낮춘다.
+   다크 테마는 ON 텍스트가 4.85:1 로 이미 충족하므로 그대로 둔다. */
+[data-theme="light"] .mock-switch .theme-switch-track {
+  border-color: var(--border-control); /* 흰 팝오버 대비 4.76:1 */
+}
+
+[data-theme="light"] .mock-switch.is-on .mock-switch-state {
+  color: var(--text-primary); /* 22% 틴트 트랙 대비 12.98:1 */
+}
