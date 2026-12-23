@@ -1,0 +1,278 @@
+.pipeline-visualizer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 32px 0;
+  padding: 24px;
+  background-color: rgba(10, 15, 29, 0.5);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+/* 유휴 상태도 단계명과 상태 문구를 충분한 대비로 읽을 수 있게 유지한다. */
+.pipeline-visualizer.is-idle {
+  opacity: 1;
+}
+
+/* run-meta와 동일한 스트립 박스로 맞춰 유휴↔실행 전환 시 높이 변화 최소화 */
+.pipeline-idle-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--border-color);
+  border-radius: 10px;
+  background: var(--surface-hover);
+  min-height: 42px;
+}
+.pipeline-idle-hint i {
+  color: var(--accent-blue);
+}
+
+.pipeline-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  min-width: 100px;
+}
+
+.node-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: rgba(20, 30, 55, 0.8);
+  border: 2px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--text-secondary);
+  transition: var(--transition-normal);
+  z-index: 5;
+}
+
+.node-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pipeline-connector {
+  flex-grow: 1;
+  height: 2px;
+  background-color: var(--border-color);
+  margin: 0 -12px;
+  position: relative;
+  top: -14px;
+  z-index: 1;
+  min-width: 40px;
+}
+
+.pipeline-node.running .node-icon {
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+  animation: pulse-orange-node 1.5s infinite;
+}
+.pipeline-node.running .node-label { color: var(--accent-orange); }
+
+.pipeline-node.completed .node-icon {
+  border-color: var(--accent-teal);
+  color: var(--accent-teal);
+  background-color: rgba(16, 185, 129, 0.05);
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+}
+.pipeline-node.completed .node-label { color: var(--accent-teal); }
+
+.node-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+  padding: 2px 7px;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pipeline-node.running .node-status {
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+}
+
+.pipeline-node.completed .node-status {
+  border-color: var(--accent-teal);
+  color: var(--accent-teal);
+}
+
+.pipeline-node.failed .node-icon {
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+  background-color: rgba(239, 68, 68, 0.05);
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+}
+.pipeline-node.failed .node-label { color: var(--accent-red); }
+
+.pipeline-connector.active {
+  background: linear-gradient(90deg, var(--accent-teal) 0%, var(--accent-orange) 50%, var(--border-color) 100%);
+  background-size: 200% 100%;
+  animation: connector-loading 1.5s infinite linear;
+}
+
+.pipeline-connector.success { background-color: var(--accent-teal); }
+
+/* 파이프라인 실행 식별 정보 스트립 — 좁은 폭에서는 줄바꿈해 재배치 */
+.run-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--surface-hover);
+  font-size: 12px;
+  color: var(--text-primary);
+  min-height: 42px;
+}
+.run-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.run-meta-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.run-meta code {
+  font-size: 11px;
+  color: var(--accent-purple-text);
+  overflow-wrap: anywhere;
+}
+.run-meta-empty {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* 모니터 게이지 카드의 모델·버전 칩 줄 — 게이지와 간격을 둔다. */
+.monitor-model-meta {
+  margin-bottom: var(--space-l);
+}
+
+/* ===== 라이트 테마 보정 =====
+   다크 전용 남색 배경(rgba(10,15,29)/rgba(20,30,55))이 라이트 모드에서
+   과도하게 어두워 보이는 문제 — 밝은 표면 + 은은한 테두리로 교체. */
+[data-theme="light"] .pipeline-visualizer {
+  background-color: rgba(15, 23, 42, 0.03);
+}
+[data-theme="light"] .node-icon {
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .pipeline-node.completed .node-icon {
+  background-color: rgba(16, 185, 129, 0.08);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+}
+[data-theme="light"] .pipeline-node.failed .node-icon {
+  background-color: rgba(239, 68, 68, 0.08);
+}
+
+/* ── 파이프라인 등록·실행 이력·실행 로그 (백엔드 저장소 유래) ────────────────── */
+
+/* 빈 상태 문구 — 요소를 감추는 대신 왜 비었는지와 다음 동작을 적는다. */
+.pipeline-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background-color: var(--surface-hover);
+  border: 1px dashed var(--border-color);
+  border-radius: 8px;
+}
+
+.pipeline-register {
+  margin-bottom: 16px;
+  padding: 16px;
+  background-color: var(--surface-hover);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.pipeline-register-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.pipeline-register-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.pipeline-register-grid input,
+.pipeline-register-grid select {
+  padding: 7px 10px;
+  font-size: 12px;
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.pipeline-register-grid input:focus-visible,
+.pipeline-register-grid select:focus-visible {
+  outline: 2px solid var(--accent-purple);
+  outline-offset: 1px;
+}
+
+.pipeline-register-error {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--accent-red);
+}
+
+.pipeline-register-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* 실행 ID를 눌러 그 실행의 저장 로그로 이동 — 표 안이라 링크 모양만 빌린다. */
+.pipeline-run-link {
+  padding: 0;
+  font: inherit;
+  color: var(--accent-purple-text);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.is-selected-run {
+  background-color: rgba(var(--accent-purple-rgb), 0.06);
+}
+
