@@ -1,0 +1,946 @@
+{
+  "regions": [
+    {
+      "id": "namwon",
+      "name": "전북특별자치도 남원시",
+      "theme": "소득 및 일자리 부족",
+      "lat": 35.4164,
+      "lng": 127.3905,
+      "riskIndex": 0.204,
+      "population": 74272,
+      "birthRate": 0.853,
+      "agingIndex": 34.5,
+      "history": [85200, 83800, 82400, 81100, 80300, 79400, 78600, 78000, 77600, 77200],
+      "basis": { "population": "source", "birthRate": "source", "history": "demo_example", "riskIndex": "source", "agingIndex": "source" },
+      "periods": { "population": "2025-12", "birthRate": "2025", "riskIndex": "2025-06", "agingIndex": "2025-12" },
+      "sources": [
+        { "fields": ["population"], "title": "행정안전부 주민등록 인구통계 — 주민등록 인구 및 세대현황(전체, 외국인 제외)", "url": "https://jumin.mois.go.kr/statMonth.do", "checked": "2026-11-06" },
+        { "fields": ["birthRate"], "title": "국가데이터처 KOSIS 인구동향조사 — 시군구/합계출산율, 모의 연령별 출산율(DT_1B81A17, 2026-08-26 갱신)", "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A17", "checked": "2026-11-06" },
+        { "fields": ["agingIndex"], "title": "행정안전부 주민등록 인구통계 — 지역별 고령 인구현황(65세 이상, 2025년 12월)", "url": "https://jumin.mois.go.kr/etcStatOldAge.do", "checked": "2026-11-06", "method": "65세 이상 인구 ÷ 전체 인구 × 100 = 25,624 ÷ 74,272 × 100(소수 첫째 자리 반올림)" },
+        { "fields": ["riskIndex"], "title": "한국고용정보원 지방소멸위험지수 원시자료(2025년 6월 기준, 남원시 20.40) — 지역산업과 고용 2025년 가을호 「지방소멸 2025」", "url": "https://www.keis.or.kr/keis/ko/bbs/145/detail.do?pstSn=63580", "checked": "2026-11-06", "method": "20~39세 여성 인구 ÷ 65세 이상 인구(원시자료 지수 ÷ 100, 소수 셋째 자리 반올림)" }
+      ],
+      "policyImpacts": { "welfare": 0.2, "industry": 0.4, "housing": 0.18 },
+      "case": {
+        "summary": "청년층 유지를 위한 목적으로 임대형 스마트팜 단지 조성 사업을 추진하여, 생산성·고용효과를 높여 청년인구의 귀농을 통한 정주인구 전환을 도모한다.",
+        "factorAnalysis": [
+          { "label": "정주인구 분포 비율", "direction": "+" },
+          { "label": "연령대별 소득 비율", "direction": "+" },
+          { "label": "직업별 소득 분포", "direction": "+" },
+          { "label": "직업별 소득 만족도", "direction": "+" },
+          { "label": "소득구간별 소비현황", "direction": "-" },
+          { "label": "취업 지원 운영 예산", "direction": "-" },
+          { "label": "지역내 실업자 비율", "direction": "-" }
+        ],
+        "dataSources": [
+          "주민등록인구: 정주인구 성별·연령별·연도별 변화 추이",
+          "통신: 성별·연령별·시간대별·일별 유동인구 속성 및 방문 패턴",
+          "카드: 성별·연령별·시간대별·업종별 소비 지출 내역",
+          "스마트팜: 스마트팜 현황, 품종 데이터"
+        ],
+        "analysisTargets": [
+          "유동인구·정주인구 변화 패턴(청년인구 추이) 분석",
+          "스마트팜 고용 및 창업 인구 분석",
+          "시즌별 적정 품종 및 생산 규모 추천, 최적 입지 분석",
+          "스마트팜 적정 투자 자본 분석"
+        ],
+        "policyEffect": "임대형 스마트팜 성공요인 도출을 통한 청년인구 유입 효과 및 청년의 안정적 정착을 위한 정책적 의사결정 자료로 활용",
+        "aiModel": {
+          "statBaseline": "유사지역 대비 생산기여 분석 (작물 분포·운영 패턴·직업 만족도)"
+        },
+        "correlations": {
+          "positive": [
+            "스마트팜 단지 규모",
+            "투자금액 대비 소득 분포",
+            "작물 규모 대비 소득 분포"
+          ],
+          "negative": [
+            "작물 수량 대비 투입 인원",
+            "작물 수량 대비 소득 분포",
+            "작업시간 대비 소득 구간 분포"
+          ]
+        },
+        "problemDiagnosis": [
+          "스마트팜 작물 과부족 여부",
+          "임대료 차등 적정 수준",
+          "스마트팜 작물 판매시점 적격",
+          "농업 지원 적격 여부",
+          "농업 지원 시장 위치 최적 필요"
+        ],
+        "simulation": {
+          "objective": "목적제 기반 강화학습 — 청년 정주 전환 극대화",
+          "factors": {
+            "demand": "청년 일자리·귀농 수요량",
+            "supply": "전환 가능 시설 수용 규모",
+            "adjust": "시설 위치·면적 등 조정 변수"
+          },
+          "constraint": "예산",
+          "controls": [
+            { "key": "farm_scale", "label": "스마트팜 단지 규모", "min": 5, "max": 80, "default": 18, "step": 1, "unit": "㏊", "weight": 0.18 },
+            { "key": "staff", "label": "운영 인력", "min": 10, "max": 300, "default": 60, "step": 5, "unit": "명", "weight": 0.12 }
+          ]
+        },
+        "reportFocus": "임대형 스마트팜 최적 추진계획 방안"
+      }
+    },
+    {
+      "id": "shinan",
+      "name": "전남광주통합특별시 신안군",
+      "theme": "주거환경 열악",
+      "lat": 34.8338,
+      "lng": 126.1067,
+      "riskIndex": 0.122,
+      "population": 41858,
+      "birthRate": 0.896,
+      "agingIndex": 38.6,
+      "history": [45600, 44700, 43800, 42600, 41700, 40800, 40000, 39300, 38800, 38400],
+      "basis": { "population": "source", "birthRate": "source", "history": "demo_example", "riskIndex": "source", "agingIndex": "source" },
+      "periods": { "population": "2025-12", "birthRate": "2025", "riskIndex": "2025-06", "agingIndex": "2025-12" },
+      "sources": [
+        { "fields": ["population"], "title": "행정안전부 주민등록 인구통계 — 주민등록 인구 및 세대현황(전체, 외국인 제외)", "url": "https://jumin.mois.go.kr/statMonth.do", "checked": "2026-11-06" },
+        { "fields": ["birthRate"], "title": "국가데이터처 KOSIS 인구동향조사 — 시군구/합계출산율, 모의 연령별 출산율(DT_1B81A17, 2026-08-26 갱신)", "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B81A17", "checked": "2026-11-06" },
+        { "fields": ["agingIndex"], "title": "행정안전부 주민등록 인구통계 — 지역별 고령 인구현황(65세 이상, 2025년 12월)", "url": "https://jumin.mois.go.kr/etcStatOldAge.do", "checked": "2026-11-06", "method": "65세 이상 인구 ÷ 전체 인구 × 100 = 16,146 ÷ 41,858 × 100(소수 첫째 자리 반올림)" },
+        { "fields": ["riskIndex"], "title": "한국고용정보원 지방소멸위험지수 원시자료(2025년 6월 기준, 신안군 12.19) — 지역산업과 고용 2025년 가을호 「지방소멸 2025」", "url": "https://www.keis.or.kr/keis/ko/bbs/145/detail.do?pstSn=63580", "checked": "2026-11-06", "method": "20~39세 여성 인구 ÷ 65세 이상 인구(원시자료 지수 ÷ 100, 소수 셋째 자리 반올림)" }
+      ],
+      "policyImpacts": { "welfare": 0.22, "industry": 0.15, "housing": 0.42 },
+      "case": {
+        "summary": "지역주민의 주거환경 개선을 위한 목적으로 정주여건 지원사업(정원수 사회적협동조합 운영, 신재생 개발이익 공유, 어선 임대, 임대주택 지원 등)을 시행하여, 소득 창출·생활수준 향상·주택 개선을 통해 거주민으로 전환을 도모한다.",
+        "factorAnalysis": [
+          { "label": "정주인구 연령 비율", "direction": "+" },
+          { "label": "전체 임대주택 수", "direction": "+" },
+          { "label": "임대주택 운영 비율", "direction": "+" },
+          { "label": "신안군 방문자 수", "direction": "+" },
+          { "label": "임대주택 만족도", "direction": "+" },
+          { "label": "임대주택 활용도", "direction": "-" },
+          { "label": "임대주택 운영 예산", "direction": "-" },
+          { "label": "임대주택 부족 비율", "direction": "-" }
+        ],
+        "dataSources": [
+          "주민등록인구: 정주인구 성별·연령별·연도별 변화 추이",
+          "통신: 성별·연령별·시간대별·일별 유동인구 속성 및 방문 패턴",
+          "카드: 성별·연령별·시간대별·업종별 소비 지출 내역",
+          "시설: 정원수, 신재생 에너지, 임대주택 현황"
+        ],
+        "analysisTargets": [
+          "지역주민 소득 변화 및 지역 생활 소비 변화 패턴 분석",
+          "유동인구·정주인구 변화 패턴 분석",
+          "정주여건 지원사업의 진단 및 평가를 통한 활성화 요인 도출"
+        ],
+        "policyEffect": "정주여건 지원사업의 지속적 효과를 위한 정책적 의사결정 자료로 활용",
+        "aiModel": {
+          "statBaseline": "전국 대비 신안군 분석 (임대주택 운영·정주인구 규모·임대비율·운영 인력)"
+        },
+        "correlations": {
+          "positive": [
+            "정주인구 연별 비율",
+            "전체 임대주택 수",
+            "임대주택 운영 예산"
+          ],
+          "negative": [
+            "임대주택 활용도",
+            "임대주택 운영 예산",
+            "임대주택 부족 비율"
+          ]
+        },
+        "problemDiagnosis": [
+          "인구 대비 시설 수 과부족",
+          "인구 밀집 대비 이용 수준",
+          "주민 만족 수준",
+          "임대주택 운영 적절성",
+          "임대사업 위치 최적 필요"
+        ],
+        "simulation": {
+          "objective": "목적제 기반 강화학습 — 정주여건 만족도 극대화",
+          "factors": {
+            "demand": "주거·정주 수요량",
+            "supply": "임대주택·정주여건 시설 공급",
+            "adjust": "시설 위치·면적 등 조정 변수"
+          },
+          "constraint": "예산",
+          "controls": [
+            { "key": "rental_units", "label": "임대주택 공급 호수", "min": 30, "max": 300, "default": 90, "step": 10, "unit": "호", "weight": 0.18, "facility_id": "fac_sa_aphae_housing", "field": "supply_units" },
+            { "key": "staff", "label": "운영 인력", "min": 10, "max": 300, "default": 50, "step": 5, "unit": "명", "weight": 0.12 }
+          ]
+        },
+        "reportFocus": "시설별(임대주택·신재생) 최적 추진계획 방안"
+      }
+    }
+  ],
+  "metrics_history": {
+    "timestamps": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
+    "accuracy": [0.892, 0.895, 0.893, 0.891, 0.887, 0.885, 0.879, 0.852, 0.831, 0.814],
+    "f1": [0.884, 0.887, 0.885, 0.883, 0.879, 0.876, 0.869, 0.841, 0.818, 0.795],
+    "precision": [0.891, 0.893, 0.892, 0.890, 0.886, 0.882, 0.874, 0.849, 0.825, 0.803],
+    "recall": [0.878, 0.881, 0.879, 0.877, 0.873, 0.870, 0.864, 0.833, 0.811, 0.788],
+    "mse": [0.041, 0.039, 0.040, 0.042, 0.045, 0.047, 0.052, 0.078, 0.098, 0.119],
+    "mae": [0.125, 0.121, 0.123, 0.126, 0.131, 0.136, 0.144, 0.198, 0.231, 0.265]
+  },
+  "drift_distribution": {
+    "buckets": ["-5% 미만", "-5% ~ -3%", "-3% ~ -1%", "-1% ~ 1%", "1% ~ 3%", "3% ~ 5%", "5% 이상"],
+    "reference": [10.0, 15.0, 25.0, 30.0, 12.0, 6.0, 2.0],
+    "current_normal": [9.5, 15.5, 24.0, 31.0, 12.5, 5.5, 2.0],
+    "current_drifted": [28.0, 24.0, 18.0, 12.0, 8.0, 6.0, 4.0]
+  },
+  "shap_features": [
+    { "feature": "스마트팜 단지 규모 (Smartfarm Scale)", "value": 0.331 },
+    { "feature": "임대주택 운영 예산 (Rental Housing Budget)", "value": 0.276 },
+    { "feature": "투자금액 대비 소득 (Income per Investment)", "value": 0.207 },
+    { "feature": "작물 수량 대비 투입 인원 (Labor per Yield)", "value": -0.168 },
+    { "feature": "임대주택 부족 비율 (Housing Shortage Rate)", "value": -0.124 },
+    { "feature": "대도시와의 거리 (Distance to Metropolis)", "value": -0.071 }
+  ],
+  "dataops_workflow": {
+    "dag_id": "dag_dataops_lifecycle",
+    "engine": "Airflow DAG · Scheduler/Executor",
+    "tasks": [
+      { "id": "collect", "label": "수집", "icon": "fa-cloud-arrow-down", "schedule": "매일 02:00", "lastRunMinAgo": 743, "durationSec": 86 },
+      { "id": "cleanse", "label": "정제·전처리", "icon": "fa-filter", "schedule": "매일 02:10", "lastRunMinAgo": 733, "durationSec": 142 },
+      { "id": "register", "label": "메타데이터 등록", "icon": "fa-tags", "schedule": "매일 02:30", "lastRunMinAgo": 713, "durationSec": 38 },
+      { "id": "archive", "label": "적재 (아카이빙)", "icon": "fa-box-archive", "schedule": "매일 02:40", "lastRunMinAgo": 703, "durationSec": 64 },
+      { "id": "serve", "label": "API 제공", "icon": "fa-plug-circle-bolt", "schedule": "상시 서비스", "lastRunMinAgo": null, "durationSec": null }
+    ]
+  },
+  "metadata_schemas": [
+    {
+      "id": "ds_01_resident_registry",
+      "is_seed": true,
+      "label": "주민등록",
+      "source": "RDB · PostgreSQL",
+      "object": "tb_resident_movement",
+      "description": "지자체 주민등록 전입/전출 데이터",
+      "archive": { "tier": "Hot", "retention": "5년 보존", "loaded_at": "2026-06-09", "rows": 1248000 },
+      "lineage": { "origin": "지자체 행정DB (주민등록)", "version": "v12", "commit": "c4f2a9" },
+      "range": { "column": "reg_date", "from": "20210101", "to": "20261231" },
+      "tags": ["인구이동", "정형"],
+      "columns": [
+        { "name": "reg_date", "type": "VARCHAR(8)", "description": "등록일자 (YYYYMMDD)" },
+        { "name": "region_code", "type": "VARCHAR(5)", "description": "지자체 행정동 코드" },
+        { "name": "in_flow_count", "type": "INTEGER", "description": "당일 전입 인구 수" },
+        { "name": "out_flow_count", "type": "INTEGER", "description": "당일 전출 인구 수" },
+        { "name": "age_group", "type": "VARCHAR(3)", "description": "연령대 코드 (10, 20, ..., 80)" }
+      ]
+    },
+    {
+      "id": "ds_02_local_welfare",
+      "is_seed": true,
+      "label": "복지·재정",
+      "source": "RDB · PostgreSQL",
+      "object": "tb_welfare_budget",
+      "description": "지자체 복지/재정 지출 데이터",
+      "archive": { "tier": "Warm", "retention": "10년 보존", "loaded_at": "2026-06-01", "rows": 86400 },
+      "lineage": { "origin": "지자체 재정DB·OpenAPI", "version": "v8", "commit": "9b1e44" },
+      "range": { "column": "year", "from": "2017", "to": "2026" },
+      "tags": ["복지", "재정"],
+      "columns": [
+        { "name": "year", "type": "VARCHAR(4)", "description": "회계 연도 (YYYY)" },
+        { "name": "region_code", "type": "VARCHAR(5)", "description": "지자체 행정동 코드" },
+        { "name": "welfare_budget", "type": "BIGINT", "description": "총 사회복지 예산 (원)" },
+        { "name": "infant_support_budget", "type": "BIGINT", "description": "아동 및 영유아 지원 예산 (원)" },
+        { "name": "youth_employment_budget", "type": "BIGINT", "description": "청년 고용 장려금 예산 (원)" }
+      ]
+    },
+    {
+      "id": "ds_03_industrial_factories",
+      "is_seed": true,
+      "label": "산업·공장",
+      "source": "RDB · PostgreSQL",
+      "object": "tb_factory_registry",
+      "description": "공장 등록 및 산업체 정보 데이터",
+      "archive": { "tier": "Warm", "retention": "5년 보존", "loaded_at": "2026-05-28", "rows": 152300 },
+      "lineage": { "origin": "공장등록 OpenAPI", "version": "v6", "commit": "5d77c0" },
+      "range": { "column": "factory_id", "from": "F-000102", "to": "F-152300" },
+      "tags": ["산업", "고용"],
+      "columns": [
+        { "name": "factory_id", "type": "VARCHAR(12)", "description": "공장 고유 식별 번호" },
+        { "name": "region_code", "type": "VARCHAR(5)", "description": "지자체 행정동 코드" },
+        { "name": "employee_count", "type": "INTEGER", "description": "종업원 총수" },
+        { "name": "industry_type", "type": "VARCHAR(6)", "description": "한국표준산업분류 코드" },
+        { "name": "annual_revenue", "type": "BIGINT", "description": "연간 총 매출액 (원)" }
+      ]
+    },
+    {
+      "id": "ds_04_spatial_geojson",
+      "is_seed": true,
+      "label": "공간정보",
+      "source": "공간 DB · PostGIS",
+      "object": "geo_grid_cells",
+      "description": "소멸위기 지역 공간 격자망 정보",
+      "archive": { "tier": "Cold", "retention": "영구 보존", "loaded_at": "2026-04-15", "rows": 482600 },
+      "lineage": { "origin": "국토지리정보원 표준 격자", "version": "v4", "commit": "e0a312" },
+      "range": { "column": "grid_id", "from": "GRID-00001", "to": "GRID-48260" },
+      "tags": ["공간", "격자"],
+      "columns": [
+        { "name": "grid_id", "type": "VARCHAR(10)", "description": "국토지리정보원 표준 격자 ID" },
+        { "name": "region_code", "type": "VARCHAR(5)", "description": "지자체 행정동 코드" },
+        { "name": "geom_polygon", "type": "GEOMETRY(Polygon, 4326)", "description": "격자 구역 공간 경계 좌표" },
+        { "name": "population_density", "type": "DOUBLE PRECISION", "description": "격자 내 ㎢당 인구 밀도" }
+      ]
+    },
+    {
+      "id": "ds_05_smartfarm",
+      "is_seed": true,
+      "label": "스마트팜",
+      "source": "시계열 DB · TimescaleDB",
+      "object": "ts_smartfarm_yield",
+      "description": "임대형 스마트팜 단지 현황 및 품종 데이터 (남원시 일자리 사례)",
+      "archive": { "tier": "Hot", "retention": "3년 보존", "loaded_at": "2026-06-10", "rows": 53800 },
+      "lineage": { "origin": "스마트팜 IoT 시계열 수집기", "version": "v9", "commit": "71fb28" },
+      "range": { "column": "farm_id", "from": "NW-SF-001", "to": "NW-SF-128" },
+      "tags": ["일자리", "시계열"],
+      "columns": [
+        { "name": "farm_id", "type": "VARCHAR(12)", "description": "스마트팜 단지 고유 식별 번호" },
+        { "name": "region_code", "type": "VARCHAR(5)", "description": "지자체 행정동 코드" },
+        { "name": "crop_type", "type": "VARCHAR(20)", "description": "재배 품종 코드 (토마토·딸기·파프리카 등)" },
+        { "name": "cultivation_area", "type": "DOUBLE PRECISION", "description": "재배 면적 (㎡)" },
+        { "name": "investment_amount", "type": "BIGINT", "description": "단지 투자 금액 (원)" },
+        { "name": "yield_amount", "type": "DOUBLE PRECISION", "description": "작물 생산량 (kg)" },
+        { "name": "employment_count", "type": "INTEGER", "description": "고용·창업 청년 인원" }
+      ]
+    },
+    {
+      "id": "ds_06_settlement_facility",
+      "is_seed": true,
+      "label": "정주여건시설",
+      "source": "RDB · PostgreSQL",
+      "object": "tb_settlement_facility",
+      "description": "정주여건 지원시설(정원수·신재생·임대주택) 현황 데이터 (신안군 주거 사례)",
+      "archive": { "tier": "Warm", "retention": "10년 보존", "loaded_at": "2026-05-20", "rows": 12400 },
+      "lineage": { "origin": "정주여건 시설 대장", "version": "v5", "commit": "ab39d7" },
+      "range": { "column": "facility_id", "from": "SA-FC-0001", "to": "SA-FC-1240" },
+      "tags": ["주거", "시설"],
+      "columns": [
+        { "name": "facility_id", "type": "VARCHAR(12)", "description": "정주여건 시설 고유 식별 번호" },
+        { "name": "region_code", "type": "VARCHAR(5)", "description": "지자체 행정동 코드" },
+        { "name": "facility_type", "type": "VARCHAR(10)", "description": "시설 유형 (정원수·신재생·임대주택)" },
+        { "name": "rental_units", "type": "INTEGER", "description": "임대주택 공급 호수" },
+        { "name": "operating_budget", "type": "BIGINT", "description": "시설 운영 예산 (원)" },
+        { "name": "occupancy_rate", "type": "DOUBLE PRECISION", "description": "입주·활용률 (%)" }
+      ]
+    },
+    {
+      "id": "ds_07_civil_complaints",
+      "is_seed": true,
+      "label": "민원·정주의견",
+      "source": "NoSQL · MongoDB",
+      "object": "col_civil_complaints",
+      "description": "지자체 민원·정주여건 의견 비정형 문서 (개인정보 비식별 처리 — 키워드·감성 분포만 적재)",
+      "archive": { "tier": "Warm", "retention": "5년 보존", "loaded_at": "2026-06-07", "rows": 284600 },
+      "lineage": { "origin": "국민신문고·지자체 민원창구 수집기", "version": "v3", "commit": "f8c1d2" },
+      "range": { "column": "seq", "from": 25032, "to": 53024 },
+      "tags": ["비정형", "문서형"],
+      "columns": [
+        { "name": "seq", "type": "NumberLong", "description": "문서 적재 시퀀스 번호" },
+        { "name": "region_code", "type": "String", "description": "지자체 행정동 코드" },
+        { "name": "category", "type": "String", "description": "민원 분류 (주거·일자리·교통·복지)" },
+        { "name": "keyword_tags", "type": "Array<String>", "description": "비식별 키워드 태그 (개인정보 제거 후 추출)" },
+        { "name": "sentiment_score", "type": "Double", "description": "감성 분석 점수 (-1.0 ~ 1.0)" },
+        { "name": "created_at", "type": "ISODate", "description": "민원 접수 일시" }
+      ]
+    },
+    {
+      "id": "ds_08_admin_boundary",
+      "is_seed": false,
+      "label": "행정구역경계(실데이터)",
+      "source": "공간 DB · PostGIS",
+      "object": "geo_admin_boundary",
+      "description": "전국 시군구 행정구역경계 251개 (통계청 2013, EPSG:4326) — platform/data/real 원본 적재",
+      "archive": { "tier": "Cold", "retention": "영구 보존", "loaded_at": "2026-09-01", "rows": 251 },
+      "lineage": { "origin": "통계청 행정구역경계 2013 (southkorea-maps GeoJSON 재배포본)", "version": "v1", "commit": "8c406e" },
+      "range": { "column": "adm_code", "from": "11010", "to": "39020" },
+      "tags": ["공간", "경계", "실데이터"],
+      "columns": [
+        { "name": "adm_code", "type": "VARCHAR(5)", "description": "통계청 행정구역분류 코드 (남원시 35050, 신안군 36480)" },
+        { "name": "adm_name", "type": "VARCHAR(40)", "description": "시군구 명칭" },
+        { "name": "adm_name_eng", "type": "VARCHAR(80)", "description": "시군구 영문 명칭" },
+        { "name": "base_year", "type": "VARCHAR(4)", "description": "경계 기준 연도" },
+        { "name": "geom_boundary", "type": "GEOMETRY(MultiPolygon, 4326)", "description": "시군구 경계 폴리곤" }
+      ]
+    },
+    {
+      "id": "ds_09_welfare_facility",
+      "is_seed": false,
+      "label": "사회복지시설(실데이터)",
+      "source": "RDB · PostgreSQL",
+      "object": "tb_welfare_facility",
+      "description": "남원시 사회복지시설현황 + 신안군 장애인복지시설현황 (공공데이터포털 15094099·15114967)",
+      "archive": { "tier": "Hot", "retention": "10년 보존", "loaded_at": "2026-09-01", "rows": 17 },
+      "lineage": { "origin": "공공데이터포털 지자체 파일데이터 (CP949→UTF-8 변환만 수행)", "version": "v1", "commit": "189bc9·e9afef" },
+      "range": { "column": "facility_id", "from": "NW-WF-001", "to": "SA-WF-999" },
+      "tags": ["복지", "시설", "실데이터"],
+      "columns": [
+        { "name": "facility_id", "type": "VARCHAR(12)", "description": "시설 식별자 (NW-WF-*: 남원, SA-WF-*: 신안)" },
+        { "name": "region_code", "type": "VARCHAR(5)", "description": "법정 시군구 코드 (남원 45190, 신안 46910)" },
+        { "name": "sigungu_name", "type": "VARCHAR(20)", "description": "시군구 명칭" },
+        { "name": "facility_name", "type": "VARCHAR(80)", "description": "시설명" },
+        { "name": "facility_type", "type": "VARCHAR(40)", "description": "시설 유형 (신안: 원본 시설유형, 남원: 사회복지시설)" },
+        { "name": "road_address", "type": "VARCHAR(200)", "description": "도로명주소" },
+        { "name": "phone", "type": "VARCHAR(20)", "description": "전화번호" },
+        { "name": "staff_count", "type": "INTEGER", "description": "종사원 수 (남원 파일 미제공 — NULL)" },
+        { "name": "latitude", "type": "DOUBLE PRECISION", "description": "위도 (남원 파일 미제공 — NULL)" },
+        { "name": "longitude", "type": "DOUBLE PRECISION", "description": "경도 (남원 파일 미제공 — NULL)" },
+        { "name": "data_base_date", "type": "VARCHAR(10)", "description": "데이터 기준일자" }
+      ]
+    },
+    {
+      "id": "ds_10_bccard_dong_industry_sales",
+      "is_seed": false,
+      "label": "BC카드 남원시 지역소비(행정동×업종×성별)",
+      "source": "RDB · PostgreSQL",
+      "object": "ext_bccard_dong_industry_sales",
+      "description": "남원시 BC카드 행정동×업종×성별×연령 개인·오프라인 소비 매출추정 데이터. 2019·2022·2023년 36개월(2020·2021 미제공), k>=3 비식별 처리로 일부 셀 값 누락 존재 — 합계는 하한값. 송부 2024년 1월 / 원본 platform/data/real/namwon_bccard_consumption_240130.xlsx",
+      "archive": { "tier": "Cold", "retention": "영구 보존", "loaded_at": "2026-09-11", "rows": 212342 },
+      "lineage": { "origin": "BC카드 남원시 지역소비데이터(협약 제공, platform/data/real 원본 sha256 89a950)", "version": "v1", "commit": "89a950" },
+      "range": { "column": "base_ym", "from": 201901, "to": 202312 },
+      "tags": ["소비", "외부데이터", "실데이터"],
+      "columns": [
+        { "name": "base_ym", "type": "INTEGER", "description": "기준년월(YYYYMM) (원본: 기준년월)" },
+        { "name": "customer_type", "type": "TEXT", "description": "외지인/현지인 (원본: 고객구분)" },
+        { "name": "dong_name", "type": "TEXT", "description": "행정동명(총 23개) (원본: 행정동명)" },
+        { "name": "industry_6", "type": "TEXT", "description": "식음료/쇼핑소매/문화레져/숙박/유흥/교통 (원본: 6대 업종명)" },
+        { "name": "sex", "type": "TEXT", "description": "남/여 (원본: 성별)" },
+        { "name": "age_group", "type": "TEXT", "description": "20대~60대이상 (원본: 연령)" },
+        { "name": "weekday", "type": "TEXT", "description": "월~일 (원본: 요일)" },
+        { "name": "sales_est_krw", "type": "BIGINT", "description": "매출추정액(원), 반올림 없음, k>=3 비식별로 셀 누락 존재 (원본: 매출추정액(원))" }
+      ]
+    },
+    {
+      "id": "ds_11_kt_namwon_monthly_dong_visitors",
+      "is_seed": false,
+      "label": "KT 남원시 행정동 월별 방문객",
+      "source": "RDB · PostgreSQL",
+      "object": "ext_kt_namwon_monthly_dong_visitors",
+      "description": "KT 통신데이터 기반 남원시 행정동별 월별 방문객(현지인·외지인·외국인) 집계. 원본 platform/data/real/namwon_kt_visitors_20231130.xlsx",
+      "archive": { "tier": "Hot", "retention": "5년 보존", "loaded_at": "2026-09-11", "rows": 1334 },
+      "lineage": { "origin": "KT 남원시 행정동 방문객 데이터(협약 제공, platform/data/real 원본 sha256 bd6d3a)", "version": "v1", "commit": "bd6d3a" },
+      "range": { "column": "base_ym", "from": 201901, "to": 202310 },
+      "tags": ["방문객", "외부데이터", "실데이터"],
+      "columns": [
+        { "name": "base_ym", "type": "INTEGER", "description": "기준년월(YYYYMM) (원본: 월별)" },
+        { "name": "sido_name", "type": "TEXT", "description": "시도명" },
+        { "name": "sido_code", "type": "TEXT", "description": "시도코드(선행 0 보존을 위해 문자열)" },
+        { "name": "sigungu_name", "type": "TEXT", "description": "시군구명" },
+        { "name": "sigungu_code", "type": "TEXT", "description": "시군구코드(선행 0 보존을 위해 문자열)" },
+        { "name": "dong_name", "type": "TEXT", "description": "행정동명" },
+        { "name": "dong_code", "type": "TEXT", "description": "행정동코드(선행 0 보존을 위해 문자열)" },
+        { "name": "local_visitors", "type": "NUMERIC", "description": "현지인 방문객, 반올림 없음" },
+        { "name": "nonlocal_visitors", "type": "NUMERIC", "description": "외지인 방문객, 반올림 없음" },
+        { "name": "foreign_visitors", "type": "NUMERIC", "description": "외국인 방문객, 반올림 없음" }
+      ]
+    },
+    {
+      "id": "ds_12_kt_namwon_visitors_by_sex_age",
+      "is_seed": false,
+      "label": "KT 남원시 행정동 성·연령별 방문객",
+      "source": "RDB · PostgreSQL",
+      "object": "ext_kt_namwon_visitors_by_sex_age",
+      "description": "KT 통신데이터 기반 남원시 행정동×성별×연령별 월별 방문객 집계. 격자 결손 2행(기대 58개월×23행정동×2성별×8연령=21344행 대비 실제 21342행, 채우지 않음). 원본 platform/data/real/namwon_kt_visitors_20231130.xlsx",
+      "archive": { "tier": "Hot", "retention": "5년 보존", "loaded_at": "2026-09-11", "rows": 21342 },
+      "lineage": { "origin": "KT 남원시 행정동 방문객 데이터(협약 제공, platform/data/real 원본 sha256 bd6d3a)", "version": "v1", "commit": "bd6d3a" },
+      "range": { "column": "base_ym", "from": 201901, "to": 202310 },
+      "tags": ["방문객", "외부데이터", "실데이터"],
+      "columns": [
+        { "name": "base_ym", "type": "INTEGER", "description": "기준년월(YYYYMM) (원본: 월별)" },
+        { "name": "sido_name", "type": "TEXT", "description": "시도명" },
+        { "name": "sido_code", "type": "TEXT", "description": "시도코드(선행 0 보존을 위해 문자열)" },
+        { "name": "sigungu_name", "type": "TEXT", "description": "시군구명" },
+        { "name": "sigungu_code", "type": "TEXT", "description": "시군구코드(선행 0 보존을 위해 문자열)" },
+        { "name": "dong_name", "type": "TEXT", "description": "행정동명" },
+        { "name": "dong_code", "type": "TEXT", "description": "행정동코드(선행 0 보존을 위해 문자열)" },
+        { "name": "sex_code", "type": "TEXT", "description": "성별코드(F/M)" },
+        { "name": "age_code", "type": "TEXT", "description": "연령코드(예: A2029)" },
+        { "name": "local_visitors", "type": "NUMERIC", "description": "현지인 방문객, 반올림 없음" },
+        { "name": "nonlocal_visitors", "type": "NUMERIC", "description": "외지인 방문객, 반올림 없음" }
+      ]
+    },
+    {
+      "id": "ds_13_gwto_tourism_indicators",
+      "is_seed": false,
+      "label": "강원 실데이터(26테이블)",
+      "source": "RDB · PostgreSQL",
+      "object": "ext_gwto_s3_1_city_tourists",
+      "description": "강원관광공사 KT 관광지표 26개 테이블 묶음(강원 18시군구 관광·소비·내비 검색). 포함 테이블: ext_gwto_s1_1_nonlocal_monthly, ext_gwto_s1_2_total_tourists_monthly, ext_gwto_s1_3_tourists_age, ext_gwto_s1_4_tourists_sex, ext_gwto_s1_5_foreigners, ext_gwto_datalab_foreigners, ext_gwto_s1_6_lodging, ext_gwto_s1_7_residence_region, ext_gwto_s1_8_residence_city, ext_gwto_s2_1_consumption_monthly, ext_gwto_s2_2_consumption_age, ext_gwto_s2_3_consumption_sex, ext_gwto_s2_4_consumption_industry, ext_gwto_s2_5_consumption_hour, ext_gwto_s2_6_tourist_spending_power, ext_gwto_s3_1_city_tourists, ext_gwto_s3_2_city_age, ext_gwto_s3_3_city_sex, ext_gwto_s3_4_city_hour, ext_gwto_s3_5_city_lodging, ext_gwto_s3_6_city_region, ext_gwto_s3_7_city_consumption, ext_gwto_s4_1_navi_top500_prev_month, ext_gwto_s4_2_navi_top500_prev_year, ext_gwto_s4_3_navi_summary_500, ext_gwto_daily_trend. object·columns 는 대표 테이블 ext_gwto_s3_1_city_tourists(강원 18시군구 관광객 본표) 기준이다. 원본 platform/data/real/gwto_kt_tourism_indicators_202512.xlsx",
+      "archive": { "tier": "Hot", "retention": "5년 보존", "loaded_at": "2026-09-22", "rows": 21887 },
+      "lineage": { "origin": "강원관광공사 KT 관광지표 데이터(협약 제공, platform/data/real/gwto_kt_tourism_indicators_202512.xlsx sha256 1c5a35)", "version": "v1", "commit": "1c5a35" },
+      "range": { "column": "base_ym", "from": 202001, "to": 202512 },
+      "tags": ["관광", "소비", "외부데이터", "실데이터"],
+      "columns": [
+        { "name": "base_ym", "type": "INTEGER", "description": "기준년월(YYYYMM) (원본: 월별)" },
+        { "name": "sigungu_name", "type": "TEXT", "description": "시군구명" },
+        { "name": "traveler_group", "type": "TEXT", "description": "방문객 구분(외지인/외국인/전체)" },
+        { "name": "tourist_count", "type": "NUMERIC", "description": "관광객 수, 반올림 없음" }
+      ]
+    },
+    {
+      "id": "ds_14_kto_spot_monthly_visitors",
+      "is_seed": false,
+      "label": "주요관광지점 월별 입장객",
+      "source": "RDB · PostgreSQL",
+      "object": "ext_kto_spot_monthly_visitors",
+      "description": "한국문화관광연구원 관광지식정보시스템 주요관광지점 입장객 통계의 관광지점별 월별 입장객(내국인·외국인·합계). 정책 추천 유사 사례 성과 그래프에 쓴다. 원본 platform/data/real/kto/*.xls(통계표 내려받기)",
+      "archive": { "tier": "Hot", "retention": "5년 보존", "loaded_at": "2026-11-17", "rows": 186 },
+      "lineage": { "origin": "관광지식정보시스템 통계표 https://know.tour.go.kr/stat/visitStatDis/table.do (월별·관광지점별 조회 후 내려받기, 분기 잠정치 공표 약 45일 뒤 갱신)", "version": "v1", "commit": "963d2c" },
+      "range": { "column": "base_ym", "from": 202301, "to": 202603 },
+      "tags": ["관광", "입장객", "공표통계", "실데이터"],
+      "columns": [
+        { "name": "base_ym", "type": "INTEGER", "description": "기준년월(YYYYMM)" },
+        { "name": "sido_name", "type": "TEXT", "description": "시도명" },
+        { "name": "sigungu_name", "type": "TEXT", "description": "시군구명" },
+        { "name": "spot_name", "type": "TEXT", "description": "관광지점명(통계표 그대로)" },
+        { "name": "visitors_domestic", "type": "BIGINT", "description": "내국인 입장객" },
+        { "name": "visitors_foreign", "type": "BIGINT", "description": "외국인 입장객" },
+        { "name": "visitors_total", "type": "BIGINT", "description": "입장객 합계" },
+        { "name": "source_file", "type": "TEXT", "description": "내려받은 파일 이름" },
+        { "name": "checked_on", "type": "DATE", "description": "받은 날짜" }
+      ]
+    },
+    {
+      "id": "ds_15_mois_living_population_quarterly",
+      "is_seed": false,
+      "label": "인구감소지역 생활인구 분기",
+      "source": "RDB · PostgreSQL",
+      "object": "ext_mois_living_population_quarterly",
+      "description": "행정안전부 인구감소지역 생활인구 분기 발표의 지역별 등록인구·체류인구. 정책 추천 생활인구 추이 그래프에 쓴다. 원본 platform/data/real/mois/living_population_quarterly.csv(발표 첨부 표 값)",
+      "archive": { "tier": "Hot", "retention": "5년 보존", "loaded_at": "2026-11-17", "rows": 12 },
+      "lineage": { "origin": "행정안전부 인구감소지역 생활인구 산정 결과 공표 https://www.mois.go.kr/frt/bbs/type013/commonSelectBoardList.do?bbsId=BBSMSTR_000000000006 (분기 발표)", "version": "v1", "commit": "5efe27" },
+      "range": { "column": "base_year", "from": 2025, "to": 2026 },
+      "tags": ["생활인구", "공표통계", "실데이터"],
+      "columns": [
+        { "name": "sigungu_name", "type": "TEXT", "description": "지역명" },
+        { "name": "base_year", "type": "BIGINT", "description": "기준 연도" },
+        { "name": "quarter", "type": "BIGINT", "description": "분기(1~4)" },
+        { "name": "registered_population", "type": "NUMERIC", "description": "등록인구" },
+        { "name": "stay_population", "type": "NUMERIC", "description": "체류인구" },
+        { "name": "unit", "type": "TEXT", "description": "발표 단위" },
+        { "name": "source_title", "type": "TEXT", "description": "발표 자료 이름" },
+        { "name": "source_url", "type": "TEXT", "description": "발표 자료 주소" },
+        { "name": "checked_on", "type": "DATE", "description": "확인한 날짜" }
+      ]
+    },
+    {
+      "id": "ds_16_mois_stay_monthly_average",
+      "is_seed": false,
+      "label": "인구감소지역 월평균 체류인구",
+      "source": "RDB · PostgreSQL",
+      "object": "ext_mois_stay_monthly_average",
+      "description": "행정안전부 인구감소지역 생활인구 발표 첨부의 월별 체류인구를 기간 평균한 지역별 값. 정책 추천 시설 효과 계산의 지역 규모로 쓴다. 원본 platform/data/real/mois/stay_monthly_average.csv",
+      "archive": { "tier": "Hot", "retention": "5년 보존", "loaded_at": "2026-11-17", "rows": 2 },
+      "lineage": { "origin": "행정안전부 인구감소지역 생활인구 산정 결과 공표 https://www.mois.go.kr/frt/bbs/type013/commonSelectBoardList.do?bbsId=BBSMSTR_000000000006 (별첨 생활인구 현황)", "version": "v1", "commit": "e9c7b5" },
+      "range": { "column": "period_to", "from": "2026-06", "to": "2026-06" },
+      "tags": ["생활인구", "공표통계", "실데이터"],
+      "columns": [
+        { "name": "sigungu_name", "type": "TEXT", "description": "지역명" },
+        { "name": "period_from", "type": "TEXT", "description": "기간 시작(YYYY-MM)" },
+        { "name": "period_to", "type": "TEXT", "description": "기간 끝(YYYY-MM)" },
+        { "name": "stay_monthly_average", "type": "NUMERIC", "description": "월평균 체류인구" },
+        { "name": "unit", "type": "TEXT", "description": "단위" },
+        { "name": "method", "type": "TEXT", "description": "산정 방법" },
+        { "name": "source_title", "type": "TEXT", "description": "발표 자료 이름" },
+        { "name": "source_url", "type": "TEXT", "description": "발표 자료 주소" },
+        { "name": "checked_on", "type": "DATE", "description": "확인한 날짜" }
+      ]
+    }
+  ],
+  "benchmark_regions": [
+    { "name": "경상북도 의성군", "riskIndex": 0.086, "population": 47902 },
+    { "name": "전남광주통합특별시 고흥군", "riskIndex": 0.099, "population": 59455 },
+    { "name": "경상남도 합천군", "riskIndex": 0.09, "population": 39190 },
+    { "name": "전북특별자치도 임실군", "riskIndex": 0.125, "population": 25259 },
+    { "name": "충청남도 부여군", "riskIndex": 0.128, "population": 58377 },
+    { "name": "강원특별자치도 정선군", "riskIndex": 0.15, "population": 34879 },
+    { "name": "대구광역시 군위군", "riskIndex": 0.078, "population": 22452 },
+    { "name": "충청북도 괴산군", "riskIndex": 0.105, "population": 38293 }
+  ],
+  "benchmark_basis": {
+    "basis": { "riskIndex": "source", "population": "source" },
+    "periods": { "riskIndex": "2025-06", "population": "2025-12" },
+    "sources": [
+      { "fields": ["riskIndex"], "title": "한국고용정보원 지방소멸위험지수 원시자료(2025년 6월 기준, 시군구) — 지역산업과 고용 2025년 가을호 「지방소멸 2025」", "url": "https://www.keis.or.kr/keis/ko/bbs/145/detail.do?pstSn=63580", "checked": "2026-11-06", "method": "원시자료 지수 ÷ 100, 소수 셋째 자리 반올림" },
+      { "fields": ["population"], "title": "행정안전부 주민등록 인구통계 — 주민등록 인구 및 세대현황(전체, 2025년 12월)", "url": "https://jumin.mois.go.kr/statMonth.do", "checked": "2026-11-06" }
+    ]
+  },
+  "facilities": [
+    {
+      "id": "fac_nw_fiorium",
+      "name": "남원 달빛정원 피오리움",
+      "type": "문화관광",
+      "region_id": "namwon",
+      "address": "전북 남원시 어현동 37-84(옛 비사벌콘도 부지)",
+      "metric": "개관 1년 방문객 약 13만 명 · 회원 7,800명(2025-04 개관)",
+      "stage": "운영",
+      "scale_area_m2": 3741,
+      "use_plan": { "type": "복합화", "text": "전시·정원·광장 복합 운영으로 체류 시간 확대 검토" },
+      "open_space": "달빛정원·광장",
+      "basis": { "address": "source", "metric": "source", "stage": "source", "scale_area_m2": "source", "open_space": "source", "location": "source" },
+      "sources": [
+        { "scope": "facility", "title": "전북일보 2025-04-20", "url": "https://www.jjan.kr/article/20250420580050", "checked": "2026-11-05" },
+        { "scope": "facility", "title": "나라살림연구소 2026-05-26", "url": "https://narasallim.net/view3/2124", "checked": "2026-11-05" },
+        { "scope": "facility", "title": "전북일보 2025-10-06(전시관 연면적 3,741㎡)", "url": "https://www.jjan.kr/article/20250923580442", "checked": "2026-11-06" },
+        { "scope": "location", "fields": ["lat", "lng"], "title": "OpenStreetMap Nominatim 주소 검색 — 어현동 37-84, 남원시 → 어현동", "url": "https://nominatim.openstreetmap.org/", "checked": "2026-11-18" }
+      ],
+      "lat": 35.3899,
+      "lng": 127.39109,
+      "geo_precision": "dong"
+    },
+    {
+      "id": "fac_nw_glocal",
+      "name": "전북대 남원 글로컬캠퍼스(구 서남대)",
+      "type": "교육",
+      "region_id": "namwon",
+      "address": "전북 남원시 구 서남대 부지",
+      "metric": "2027년 개교 목표 · 외국인 유학생 1,000명 유치 목표",
+      "stage": "조성",
+      "capacity_people": 1000,
+      "capacity_kind": "계획 목표(유치 목표·등록형)",
+      "use_plan": { "type": "용도 전환", "text": "폐교 대학 시설을 교육·외국인 지원 거점으로 전환 검토" },
+      "basis": { "address": "source", "metric": "source", "stage": "source", "capacity_people": "source_plan_target", "location": "source" },
+      "sources": [
+        { "scope": "facility", "title": "한겨레 2025-12-09", "url": "https://www.hani.co.kr/arti/area/honam/1233642.html", "checked": "2026-11-05" },
+        { "scope": "facility", "title": "전북일보 2026-09-29(최종 1000명 유치 목표 · 2026년 입학 242명 · 남원 학사 운영 2028년 3월)", "url": "https://www.jjan.kr/article/20260929500077", "checked": "2026-11-06" },
+        { "scope": "location", "fields": ["lat", "lng"], "title": "OpenStreetMap Nominatim 주소 검색 — 광치동, 남원시 — 원문 주소는 '구 서남대 부지'뿐이고 '서남대학교'·'서남대길'은 남원에서 검색되지 않아 옛 캠퍼스 소재지로 알려진 광치동 중심에 둠(원문 미확인)", "url": "https://nominatim.openstreetmap.org/", "checked": "2026-11-18" }
+      ],
+      "lat": 35.4524386,
+      "lng": 127.3808975,
+      "geo_precision": "approx"
+    },
+    {
+      "id": "fac_nw_dudong",
+      "name": "남원 옛 두동초 발효·체류시설",
+      "type": "폐교 활용",
+      "region_id": "namwon",
+      "address": "전북 남원시 송동면 옛 두동초등학교",
+      "metric": "사업비 25억 원(2019년 계획)",
+      "stage": "계획",
+      "use_plan": { "type": "복합화", "text": "발효·양조 체험과 숙박·캠핑 기능 복합 운영 검토" },
+      "basis": { "address": "source", "metric": "source", "stage": "source", "location": "source" },
+      "sources": [
+        { "scope": "facility", "title": "연합뉴스 2019-06-18", "url": "https://www.yna.co.kr/view/AKR20190618117900055", "checked": "2026-11-05" },
+        { "scope": "location", "fields": ["lat", "lng"], "title": "OpenStreetMap Nominatim 주소 검색 — 송동면, 남원시('두동초등학교'는 검색되지 않음)", "url": "https://nominatim.openstreetmap.org/", "checked": "2026-11-18" }
+      ],
+      "lat": 35.35042,
+      "lng": 127.33757,
+      "geo_precision": "town"
+    },
+    {
+      "id": "fac_sa_museum",
+      "name": "신안 이세돌바둑기념관(1도1뮤지엄)",
+      "type": "폐교 활용",
+      "region_id": "shinan",
+      "address": "전남 신안군 비금면 비금북부길 573-1(옛 대광초등학교)",
+      "metric": "연면적 1,094㎡ · 지상 2층",
+      "stage": "운영",
+      "scale_area_m2": 1094,
+      "use_plan": { "type": "복합화", "text": "전시와 레지던스·체험 프로그램 복합 운영 검토" },
+      "basis": { "address": "source", "metric": "source", "stage": "source", "scale_area_m2": "source", "location": "source" },
+      "sources": [
+        { "scope": "facility", "title": "신안군 1도1뮤지움 누리집", "url": "https://www.shinan.go.kr/home/museum/museum04/museum05_26/museum05_07", "checked": "2026-11-05" },
+        { "scope": "facility", "title": "전남일보 2021-05-27", "url": "https://www.jnilbo.com/news/articleView.html?idxno=65014450970", "checked": "2026-11-05" },
+        { "scope": "location", "fields": ["lat", "lng"], "title": "OpenStreetMap Nominatim 주소 검색 — 비금북부길 573-1, 신안군 → 비금북부길(비금면 지당리)", "url": "https://nominatim.openstreetmap.org/", "checked": "2026-11-18" }
+      ],
+      "lat": 34.7727212,
+      "lng": 125.9447131,
+      "geo_precision": "road"
+    },
+    {
+      "id": "fac_sa_fossil",
+      "name": "신안 세계화석광물박물관",
+      "type": "폐교 활용",
+      "region_id": "shinan",
+      "address": "신안군 안좌면 대리길 18-24",
+      "stage": "운영",
+      "scale_area_m2": 2190,
+      "visitors_monthly": 736,
+      "metric": "폐교가 된 초등학교를 개조, 개관 2019.07, 신안군 운영",
+      "basis": { "address": "source", "stage": "source", "scale_area_m2": "source", "visitors_monthly": "source", "metric": "source", "location": "source" },
+      "sources": [
+        { "scope": "facility", "title": "신안군 1도1뮤지움 — 세계화석광물박물관 박물관 안내(사업개요·설립 배경)", "url": "https://www.shinan.go.kr/home/museum/museum03/museum05_21/museum05_06", "checked": "2026-11-18" },
+        { "scope": "facility", "fields": ["visitors_monthly"], "title": "한국문화관광연구원 주요관광지점 입장객 — 신안군 2025-01~12 세계화석광물박물관 합계 8,834명 ÷ 12", "url": "https://know.tour.go.kr/stat/visitStatDis/table.do", "checked": "2026-11-18" },
+        { "scope": "location", "fields": ["lat", "lng"], "title": "OpenStreetMap Nominatim 주소 검색 — 대리, 안좌면, 신안군(대리길 18-24는 검색되지 않음)", "url": "https://nominatim.openstreetmap.org/", "checked": "2026-11-18" }
+      ],
+      "lat": 34.7155403,
+      "lng": 126.1691361,
+      "geo_precision": "ri"
+    },
+    {
+      "id": "fac_sa_eros",
+      "name": "신안 에로스서각박물관",
+      "type": "폐교 활용",
+      "region_id": "shinan",
+      "address": "신안군 암태면 박달로 362-26",
+      "stage": "운영",
+      "scale_area_m2": 1775,
+      "metric": "암태면 옛 동초등학교 건물 리모델링, 개관 2018.11, 신안군 운영",
+      "basis": { "address": "source", "stage": "source", "scale_area_m2": "source", "metric": "source", "location": "source" },
+      "sources": [
+        { "scope": "facility", "title": "신안군 1도1뮤지움 — 에로스서각박물관 박물관 안내(사업개요·설립 배경)", "url": "https://www.shinan.go.kr/home/museum/museum03/museum05_20/museum05_05", "checked": "2026-11-18" },
+        { "scope": "location", "fields": ["lat", "lng"], "title": "OpenStreetMap Nominatim 주소 검색 — 박달로 362-26, 신안군 → 박달로(암태면 신석리)", "url": "https://nominatim.openstreetmap.org/", "checked": "2026-11-18" }
+      ],
+      "lat": 34.8524586,
+      "lng": 126.1235058,
+      "geo_precision": "road"
+    },
+    {
+      "id": "fac_sa_birdcraft",
+      "name": "신안 새공예박물관",
+      "type": "문화관광",
+      "region_id": "shinan",
+      "address": "신안군 흑산면 흑산읍동길 38",
+      "stage": "운영",
+      "scale_area_m2": 300,
+      "metric": "박물관 연면적 300㎡ + 새조각공원 8,500㎡, 개관 2021.08",
+      "open_space": "새조각공원 8,500㎡",
+      "basis": { "address": "source", "stage": "source", "scale_area_m2": "source", "metric": "source", "open_space": "source", "location": "source" },
+      "sources": [
+        { "scope": "facility", "title": "신안군 1도1뮤지움 — 새공예박물관 박물관 안내(사업개요)", "url": "https://www.shinan.go.kr/home/museum/museum03/museum05_23/museum05_09", "checked": "2026-11-18" },
+        { "scope": "location", "fields": ["lat", "lng"], "title": "OpenStreetMap Nominatim 주소 검색 — 흑산읍동길 38, 신안군 → 흑산읍동길(흑산면 진리)", "url": "https://nominatim.openstreetmap.org/", "checked": "2026-11-18" }
+      ],
+      "lat": 34.6943296,
+      "lng": 125.4295001,
+      "geo_precision": "road"
+    },
+    {
+      "id": "fac_sa_aphae_housing",
+      "name": "신안 압해읍 특화 공공임대주택",
+      "type": "임대주택",
+      "region_id": "shinan",
+      "address": "신안군 압해읍",
+      "stage": "계획",
+      "supply_units": 90,
+      "metric": "국토부 2025년 하반기 지역제안형 특화 공공임대주택 공모 선정, 청년 60호·신혼부부 30호, 총사업비 366억 원, 부지 확보",
+      "basis": { "address": "source", "stage": "source", "supply_units": "source", "metric": "source", "location": "source" },
+      "sources": [
+        { "scope": "facility", "title": "뉴시스 2025-12-31(신안군, 압해읍에 공공임대주택 건설…국토부 공모 선정)", "url": "https://www.newsis.com/view/NISX20251231_0003461048", "checked": "2026-11-18" },
+        { "scope": "location", "fields": ["lat", "lng"], "title": "OpenStreetMap Nominatim 주소 검색 — 압해읍, 신안군(원문 주소가 압해읍까지)", "url": "https://nominatim.openstreetmap.org/", "checked": "2026-11-18" }
+      ],
+      "lat": 34.87468,
+      "lng": 126.3068411,
+      "geo_precision": "town"
+    },
+    {
+      "id": "fac_nw_smartfarm",
+      "name": "남원 청년창업형 스마트 농업단지",
+      "type": "스마트팜",
+      "region_id": "namwon",
+      "address": "남원시 대산면 운교리 일원",
+      "stage": "조성",
+      "metric": "2026년까지 240억 원, 18.9㏊, 스마트 온실·스마트팜·공동 이용시설",
+      "basis": { "address": "source", "stage": "source", "metric": "source", "location": "source" },
+      "sources": [
+        { "scope": "facility", "title": "연합뉴스 2025-12-17(남원시, 청년창업형 대규모 스마트 농업단지 조성…240억 투입)", "url": "https://www.yna.co.kr/view/AKR20251217106300055", "checked": "2026-11-18" },
+        { "scope": "location", "fields": ["lat", "lng"], "title": "OpenStreetMap Nominatim 주소 검색 — 대산면, 남원시(운교리 검색 안 됨) — 같은 면 시설과 겹치지 않게 북서로 약 0.5㎞ 옮김", "url": "https://nominatim.openstreetmap.org/", "checked": "2026-11-18" }
+      ],
+      "lat": 35.43,
+      "lng": 127.31671,
+      "geo_precision": "town"
+    },
+    {
+      "id": "fac_nw_bogeumjari",
+      "name": "남원 대산면 청년농촌보금자리",
+      "type": "임대주택",
+      "region_id": "namwon",
+      "address": "남원시 대산면 신계리 일원",
+      "stage": "계획",
+      "supply_units": 28,
+      "metric": "임대주택 28세대 + 커뮤니티센터 1동, 총사업비 100억 원, 2026-08-20 공사 입찰공고",
+      "basis": { "address": "source", "stage": "source", "supply_units": "source", "metric": "source", "location": "source" },
+      "sources": [
+        { "scope": "facility", "title": "아시아투데이 2026-08-20(남원 대산면에 청년 임대주택 28세대 조성…100억원 투입)", "url": "https://www.asiatoday.co.kr/kn/view.php?key=20260820010006558", "checked": "2026-11-18" },
+        { "scope": "location", "fields": ["lat", "lng"], "title": "OpenStreetMap Nominatim 주소 검색 — 대산면, 남원시(신계리 검색 안 됨) — 같은 면 시설과 겹치지 않게 남동으로 약 0.5㎞ 옮김", "url": "https://nominatim.openstreetmap.org/", "checked": "2026-11-18" }
+      ],
+      "lat": 35.424,
+      "lng": 127.32471,
+      "geo_precision": "town"
+    }
+  ],
+  "conversion": {
+    "regions": {
+      "namwon": {
+        "inflow_total": 6643, "inflow_external": 3528, "persons_per_household": 1.87,
+        "basis": { "inflow_total": "source", "inflow_external": "source", "persons_per_household": "source" },
+        "periods": { "inflow_total": "2025", "inflow_external": "2025", "persons_per_household": "2025-12" },
+        "sources": [
+          { "fields": ["inflow_total", "inflow_external"], "title": "국가데이터처 KOSIS 국내인구이동통계 — 시군구별 이동자수(DT_1B26001_A01, 2025년, 2026-10-28 갱신)", "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A01", "checked": "2026-11-06", "method": "다른 시군구에서 온 전입 = 시도내 시군구간 전입 + 시도간 전입" },
+          { "fields": ["persons_per_household"], "title": "행정안전부 주민등록 인구통계 — 주민등록 인구 및 세대현황(세대당 인구, 2025년 12월)", "url": "https://jumin.mois.go.kr/statMonth.do", "checked": "2026-11-06" }
+        ]
+      },
+      "shinan": {
+        "inflow_total": 7564, "inflow_external": 7077, "persons_per_household": 1.87,
+        "basis": { "inflow_total": "source", "inflow_external": "source", "persons_per_household": "source" },
+        "periods": { "inflow_total": "2025", "inflow_external": "2025", "persons_per_household": "2025-12" },
+        "sources": [
+          { "fields": ["inflow_total", "inflow_external"], "title": "국가데이터처 KOSIS 국내인구이동통계 — 시군구별 이동자수(DT_1B26001_A01, 2025년, 2026-10-28 갱신)", "url": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1B26001_A01", "checked": "2026-11-06", "method": "다른 시군구에서 온 전입 = 시도내 시군구간 전입 + 시도간 전입" },
+          { "fields": ["persons_per_household"], "title": "행정안전부 주민등록 인구통계 — 주민등록 인구 및 세대현황(세대당 인구, 2025년 12월)", "url": "https://jumin.mois.go.kr/statMonth.do", "checked": "2026-11-06" }
+        ]
+      }
+    },
+    "cases": [
+      { "id": "case_fiorium", "region_type": "소도시", "name": "남원 달빛정원 피오리움", "plan_type": "복합화", "facility_id": "fac_nw_fiorium", "facility_type": "문화관광", "region": "전북특별자치도 남원시", "depopulation_area": true, "opening": "new", "scale_area_m2": 3741, "applies_to": ["문화관광", "폐교 활용", "교육", "섬 관광", "정원수"],
+        "monthly": 10833, "measure": "개관(2025-04) 후 1년 방문객 약 13만 명(전시관 연면적 3,741㎡)", "method": "13만 명 ÷ 12개월", "basis": "source",
+        "sources": [{ "title": "나라살림연구소 2026-05-26", "url": "https://narasallim.net/view3/2124", "checked": "2026-11-06" }, { "title": "전북일보 2025-10-06(연면적)", "url": "https://www.jjan.kr/article/20250923580442", "checked": "2026-11-06" }] },
+      { "id": "case_gangju", "region_type": "농촌", "name": "함안 강주학교캠프(옛 관동초)", "plan_type": "용도 전환", "facility_type": "폐교 활용", "region": "경상남도 함안군", "depopulation_area": true, "opening": "new", "applies_to": ["폐교 활용", "교육"],
+        "monthly": 1250, "measure": "2022년 개장 후 2025년까지 누적 방문객 6만 명", "method": "6만 명 ÷ 48개월(2022~2025년)", "basis": "source",
+        "sources": [{ "title": "서울신문 2026-09-16", "url": "https://m.go.seoul.co.kr/news/publicnews/local_govern/2026/09/16/20260916500078", "checked": "2026-11-06" }] },
+      { "id": "case_daesu", "region_type": "농촌", "name": "부안 닥나무한지체험학습장(옛 대수초)", "plan_type": "용도 전환", "facility_type": "폐교 활용", "region": "전북특별자치도 부안군", "depopulation_area": true, "opening": "new", "applies_to": ["폐교 활용", "교육"],
+        "monthly": 700, "measure": "개관(2023-06) 후 월평균 체험·방문 700여 명", "method": "발표 월평균 그대로", "basis": "source",
+        "sources": [{ "title": "전북일보 2024-01-30", "url": "https://www.jjan.kr/article/20240130580236", "checked": "2026-11-06" }] },
+      { "id": "case_bonsai", "region_type": "섬", "name": "신안 1004섬 분재정원", "plan_type": "복합화", "facility_type": "정원수", "region": "전남광주통합특별시 신안군", "depopulation_area": true, "opening": "new", "applies_to": ["정원수"],
+        "monthly": 9804, "measure": "2009년 개장 후 누적 방문객 200만 명 돌파(2026-01 보도)", "method": "200만 명 ÷ 204개월(2009~2025년)", "basis": "source",
+        "trend_label": "신안 1004섬 분재정원", "trend_spot": "천사섬 분재공원",
+        "sources": [{ "title": "뉴스와 2026-01-11", "url": "https://www.news-wa.com/amp/travel/tour-korea/2026/01/11/20260111500036", "checked": "2026-11-06" }] },
+      { "id": "case_yeonhong", "region_type": "섬", "name": "고흥 연홍미술관(옛 연홍분교)", "plan_type": "용도 전환", "facility_type": "폐교 활용", "region": "전남광주통합특별시 고흥군", "depopulation_area": true, "opening": "new", "applies_to": ["폐교 활용", "교육"],
+        "monthly": 14083, "measure": "주요관광지점 입장객 2025-01~2025-12 합계 168,999명", "method": "최근 12개월 합계 ÷ 12 = 14,083명(여름 성수기 7·8월 비중이 큼)", "basis": "source",
+        "sources": [{ "title": "레이디경향 2020-05-28(1998년 폐교한 연홍분교장을 고친 미술관, 2006년 개관)", "url": "https://lady.khan.co.kr/travel/article/202005281024001", "checked": "2026-11-17" }, { "title": "한국문화관광연구원 주요관광지점 입장객 — 연홍미술관(고흥군), 저장소 kto-goheung-yeonhong.xls sha256 8015bb91…", "url": "https://know.tour.go.kr/stat/visitStatDis/table.do", "checked": "2026-11-18" }] },
+      { "id": "case_ypark", "region_type": "농촌", "name": "영월 젊은달 와이파크(옛 술샘박물관)", "plan_type": "복합화", "facility_type": "문화관광", "region": "강원특별자치도 영월군", "depopulation_area": true, "opening": "new", "applies_to": ["문화관광", "폐교 활용", "교육"],
+        "monthly": 3951, "measure": "주요관광지점 입장객 2025-04~2026-03 합계 47,417명", "method": "최근 12개월 합계 ÷ 12 = 3,951명", "basis": "source",
+        "sources": [{ "title": "트위그 2019-09-20(술샘박물관을 고친 복합예술공간)", "url": "https://twig24.com/news/lifestyle/trip/2019/09/20/20190920033003", "checked": "2026-11-17" }, { "title": "한국문화관광연구원 주요관광지점 입장객 — 젊은달 와이파크(술샘박물관, 영월군), 저장소 kto-yeongwol-jeolmeundal.xls sha256 6443f2ad…", "url": "https://know.tour.go.kr/stat/visitStatDis/table.do", "checked": "2026-11-18" }] },
+      { "id": "case_fossil", "region_type": "섬", "name": "신안 세계화석광물박물관(옛 초등학교)", "plan_type": "복합화", "facility_id": "fac_sa_fossil", "facility_type": "폐교 활용", "region": "전남광주통합특별시 신안군", "depopulation_area": true, "opening": "new", "scale_area_m2": 2190, "applies_to": ["폐교 활용"],
+        "monthly": 736, "measure": "주요관광지점 입장객 2025-01~2025-12 합계 8,834명", "method": "2025년 합계 ÷ 12 = 736명", "basis": "source",
+        "sources": [
+  { "title": "신안군 1도1뮤지움 — 세계화석광물박물관 박물관 안내(폐교 초등학교 개조, 연면적 2,190㎡, 개관 2019.07)", "url": "https://www.shinan.go.kr/home/museum/museum03/museum05_21/museum05_06", "checked": "2026-11-18" },
+  { "title": "한국문화관광연구원 주요관광지점 입장객 — 신안군 2025-01~12(세계화석광물박물관), sources/kto-shinan-2025.xls sha256 28cfcbe1…", "url": "https://know.tour.go.kr/stat/visitStatDis/table.do", "checked": "2026-11-18" }
+] },
+      { "id": "case_sangju", "region_type": "소도시", "name": "상주 스마트팜 혁신밸리 견학", "plan_type": "개방·공유", "facility_type": "스마트팜", "region": "경상북도 상주시", "depopulation_area": true, "opening": "added", "applies_to": ["스마트팜", "신재생"],
+        "monthly": 152, "measure": "운영 개시(2022-01) 후 7월 20일까지 기술 견학 1천여 명", "method": "1천 명 ÷ 6.6개월(1월 1일~7월 20일)", "basis": "source",
+        "sources": [{ "title": "매일신문 2022-07-25", "url": "https://www.imaeil.com/page/view/2022072000482820948", "checked": "2026-11-06" }] }
+    ],
+    "synthetic": {
+      "basis": "synthetic",
+      "random_seed": 20261118,
+      "rule_sources": [{ "rules": ["capacity_daily_by_type"], "title": "주간토탈채널 2026-05-30 — 신안 퍼플섬 2026-05-24 하루 방문객 1만1,081명(개장 이후 역대 최다)", "url": "https://www.ktotalchannel.com/news/articleView.html?idxno=12801", "checked": "2026-11-06" }, { "rules": ["capacity_area_per_person_m2"], "title": "소방시설 설치 및 관리에 관한 법률 시행령 [별표 7] 수용인원의 산정 방법(제17조 관련), 시행 2026-10-02", "url": "https://www.law.go.kr/LSW//lsBylInfoP.do?bylSeq=18481245&lsiSeq=290451&efYd=20261002&directYn=Y", "checked": "2026-11-06" }],
+      "rules": {
+        "visit_share": { "복합화": [0.003, 0.006], "용도 전환": [0.002, 0.004], "운영 개선": [0.002, 0.004], "개방·공유": [0.0005, 0.001] },
+        "visit_cap_share": 0.05,
+        "short_stay_per_unit": [4, 8],
+        "housing_fill": [0.3, 0.5],
+        "settle_share": [0.003, 0.006],
+        "case_area": "인구감소지역",
+        "scale_grade_by_type": { "문화관광": "중형", "섬 관광": "대형", "폐교 활용": "소형", "교육": "대형", "스마트팜": "중형", "신재생": "중형", "정원수": "중형", "임대주택": "중형" },
+        "scale_area_thresholds_m2": [2000, 10000],
+        "scale_factor": { "소형": 1, "중형": 2, "대형": 4 },
+        "operating_increment": [0.25, 0.5],
+        "min_cases_for_range": 2,
+        "comparable_region_types": ["섬", "농촌", "소도시"],
+        "capacity_area_per_person_m2": 4.6,
+        "capacity_grade_area_m2": { "소형": 1000, "중형": 6000, "대형": 20000 },
+        "capacity_turnover": { "daily": 2, "open_days": 25, "enrolled": 1 },
+        "capacity_daily_by_type": { "섬 관광": 11081 },
+        "utilization_pp": { "복합화": [10, 20], "용도 전환": [15, 25], "운영 개선": [5, 10], "개방·공유": [3, 8] },
+        "base_util_range": { "문화관광|운영": [40, 60], "폐교 활용|운영": [25, 45], "스마트팜|운영": [55, 75], "교육|운영": [35, 55], "기타|운영": [30, 50], "기타|유휴": [0, 10] },
+        "lease_up_range": [80, 92],
+        "unit_cost_manwon_per_m2": { "용도 전환": [150, 250], "복합화": [100, 200], "운영 개선": [10, 30], "개방·공유": [5, 15] },
+        "scale_adjust": { "clamp": [0.7, 1.4], "jitter": [0.9, 1.1] },
+        "house_settle_band": [0.9, 1.1],
+        "settle_ratio_pct": { "운영 개선": [1, 3], "개방·공유": [0.5, 2], "복합화": [2, 4], "용도 전환": [3, 6] },
+        "staff_per_1000m2": { "복합화": [2, 4], "용도 전환": [3, 5], "운영 개선": [0.5, 1], "개방·공유": [0.2, 0.5] },
+        "adoption_quarters": { "운영 개선": 2, "개방·공유": 3, "복합화": 6, "용도 전환": 8 },
+        "budget_elasticity": { "복합화": 0.8, "용도 전환": 0.9, "운영 개선": 0.5, "개방·공유": 0.3 },
+        "budget_change": 0.2,
+        "low_util_pct": 30
+      },
+      "method": {
+        "visit_share": "같은 방안의 비교 가능한 출처 사례가 하나도 없을 때(같은 시설 유형도, 그 방안을 적용할 수 있는 다른 유형도 없을 때) 생활인구 변화(월) = 지역 월평균 체류인구(stay_monthly) × 방안 유형별 비율 범위",
+        "visit_cap_share": "규모 보정 뒤 값도 지역 월평균 체류인구의 5%를 넘으면 5%로 자른다. 규모 보정·증가분·상한이 하나라도 들어간 범위는 합성 값으로 표시한다",
+        "short_stay_per_unit": "공실 호실 단기 체류형 전환: 생활인구 변화(월) = 공실 호수(공급 호수 − 현재 입주 호수) × 호실당 월 체류 인원 범위",
+        "housing_fill": "주거 시설 방안: 정주인구 변화(연) = 공실 호수 × 채움 비율 범위 × 세대당 인구 × 다른 시군구 전입 비율(inflow_external ÷ inflow_total), 사용률 변화(%p) = 공실률 × 채움 비율 범위",
+        "settle_share": "주거 호수가 없는 주거·일자리형 방안: 정주인구 변화(연) = 지역 연간 다른 시군구 전입(inflow_external) × 비율 범위. 정주 방안의 생활인구 변화(월)는 정주인구 변화와 같다(등록인구로 매월 포함)",
+        "utilization_pp": "주거 외 시설의 사용률 변화(%p)는 방안 유형별 고정 범위(시설 단위 이용률 공개 통계가 없어 현재 이용률은 쓰지 않는다)",
+        "case_area": "비교 가능한 사례만 쓴다: 사례 지역이 인구감소지역(행정안전부 생활인구 현황 2026년 2분기 별첨의 89개 시군구)에 들어 있는 사례(depopulation_area true). 전주 하얀양옥집(전주시는 인구감소지역 아님)은 이 기준으로 뺐다",
+        "scale_grade_by_type": "시설·사례 규모 등급: 출처에 연면적(scale_area_m2)이 있으면 그 값으로 등급을 정하고(scale_area_thresholds_m2), 없으면 시설 유형별 기본 등급(합성)을 쓴다. 기본 등급은 같은 유형에 출처 연면적이 있으면 그 등급(폐교 활용 = 1도1뮤지엄 1,094㎡ 소형, 문화관광 = 피오리움 3,741㎡ 중형), 없으면 시설 형태(섬 단위 관광지·대학 캠퍼스 대형, 단지·조합 시설 중형)로 정한다",
+        "scale_area_thresholds_m2": "연면적 2,000㎡ 미만 소형, 2,000~10,000㎡ 중형, 10,000㎡ 이상 대형",
+        "scale_factor": "규모 보정 배수 = 시설 등급 계수 ÷ 사례 등급 계수, 계수 소형 1·중형 2·대형 4(한 등급마다 2배). 2차 보정부터 큰 시설에도 배수를 그대로 걸고(1로 막지 않음), 시설 수용 상한과 지역 상한으로 자른다",
+        "operating_increment": "운영 중 시설(stage가 계획·조성이 아닌 시설)에 신규 개관·전환 총량 사례(opening new)를 쓸 때는 그 총량의 25~50%만 변화로 본다. 기존 시설에 더한 프로그램 사례(opening added)는 그대로 증가분이다",
+        "min_cases_for_range": "사례값 범위(근거 문장 \"유사 사례 N곳 기준\")는 같은 방안 유형·같은 시설 유형·비슷한 지역 유형의 비교 가능한 출처 사례가 2곳 이상일 때만 쓴다. 1곳뿐이면 그 사례를 시설 규모로 보정한 추정(\"같은 유형 시설 규모 기준 추정\"), 같은 시설 유형 사례가 없으면 같은 방안을 적용할 수 있는 다른 유형 사례를 규모로 보정한 추정(\"유사 방안 사례 규모 기준 추정\")을 쓴다",
+        "comparable_region_types": "비슷한 지역 유형 = 섬·농촌·소도시(비도시). 도시 지역 사례는 비교하지 않는다. 사례마다 region_type을 적었다",
+        "capacity_area_per_person_m2": "시설 동시 수용 인원 = 연면적 ÷ 4.6㎡(소방시설 설치 및 관리에 관한 법률 시행령 [별표 7] 수용인원의 산정 방법 2.나 강당·문화 및 집회시설 기준, 시행 2026-10-02)",
+        "capacity_grade_area_m2": "연면적 출처가 없을 때 규모 등급의 대표 연면적(합성): 소형 1,000㎡(2,000㎡ 미만 구간의 중간), 중형 6,000㎡(2,000~10,000㎡ 구간의 중간), 대형 20,000㎡(10,000㎡ 기준의 2배)",
+        "capacity_turnover": "시설 수용 상한(월) = 동시 수용 인원 × 일 2회전 × 월 25일. 출처 수용 인원이 등록형(학생 등 같은 사람이 매달 이용, 계획 목표 포함)이면 수용 인원 × 1, 일 최대 방문(관측)이면 × 월 25일. 규모 보정·증가분 뒤 효과의 상·하한이 이 상한이나 지역 상한을 넘으면 자른다",
+        "capacity_daily_by_type": "섬 관광 유형은 법정 바닥면적 기준을 적용할 건물이 없어 일 방문 상한 × 월 운영일(25일)로 시설 수용 상한을 둔다. 시설에 출처 관측값(capacity_kind \"일 최대 방문(관측)\")이 있으면 그 값을, 없으면 같은 유형 출처 관측값인 퍼플섬 2026-05-24 하루 1만1,081명(개장 이후 역대 최다)을 기본값(합성)으로 쓴다. 1일 입도 제한·도선 수송 능력의 공식 값은 찾지 못했다",
+        "base_util_range": "현재 사용률(%) = [시설 유형|운영] 범위에서 시설 id 시드 난수로 고른 정수. 계획·조성 단계는 [기타|유휴]. 입주율이 있는 주거 시설은 입주율을 그대로 쓴다. 시설 단위 이용 실적 공개 통계가 없어 만든 값",
+        "lease_up_range": "공급 호수만 출처에 있는 계획 단계 주거 시설의 초기 입주율(%) = 범위에서 시설 id 시드 난수로 고른 정수",
+        "unit_cost_manwon_per_m2": "소요 예산(억 원) = 대상 면적 × 방안 유형별 단가 범위(만 원/㎡). 대상 면적은 출처 연면적, 없으면 규모 등급 대표 연면적(capacity_grade_area_m2), 주거 시설은 그중 공실 비율만큼",
+        "scale_adjust": "규모 보정 = (연면적 ÷ 등급 대표 연면적)의 제곱근을 clamp로 자른 값 × 시설 id 시드 흔들림(jitter). 같은 등급 시설이 같은 값이 되지 않게 생활인구·정주 효과에 곱한다",
+        "house_settle_band": "주거 정착형 정주인구 변화(연) = 공급 호수 × 입주율 × 세대당 인구 × 다른 시군구 전입 비율의 band 범위. 생활인구 변화(월)도 같은 값",
+        "settle_ratio_pct": "정주 효과가 계산되지 않는 방안(방문형)의 정주인구 변화(연) = 운영 인력 × 세대당 인구 + 월 생활인구 효과 중간값 × 방안 유형별 정주 전환 비율(%, 시설·방안 시드 난수). 효과가 있으면 최소 1명",
+        "staff_per_1000m2": "운영 인력 = 대상 면적 ÷ 1,000㎡ × 방안 유형별 인원 범위(시설·방안 시드 난수)",
+        "adoption_quarters": "효과 도입 곡선: 전환 뒤 이 분기 수에 걸쳐 정상 상태에 닿는다(1 − (1 − t)², 처음에 빠르게 오르고 점점 느려짐). 정책 효과 전망의 반영 후 값 = 반영 전 전망 + 효과 × 도입 곡선",
+        "budget_elasticity": "예산 ±20% 효과 = 생활인구 효과 범위를 방안 유형별 탄력도 × 20%만큼 줄이고 늘린 범위",
+        "budget_change": "예산 변화 폭(±20%)",
+        "low_util_pct": "방안 선택 규칙: 주거 시설은 정착형, 열린 공간(출처 open_space)이 있으면 개방·공유, 현재 사용률이 이 값 미만이면 운영 개선, 계획·조성 단계면 용도 전환, 그 밖은 근거 등급·점수로 고른 방안",
+        "random_seed": "합성 값은 고정 시드(random_seed)와 시설 id(·방안)로 만든 결정적 난수(mulberry32)로 만든다. 같은 시드면 항상 같은 결과다"
+      }
+    }
+  },
+  "report_templates": [
+    {
+      "id": "template_extinction_alert",
+      "title": "[경보] 지자체 소멸위기 단계별 분석 및 맞춤형 대책 권고안",
+      "structure": [
+        "1. 분석 개요 및 지자체 기본 현황",
+        "2. AI 모델 성능 기반 위험지수 측정 결과",
+        "3. 데이터 드리프트 및 최근 인구 이동 통계 데이터 분석",
+        "4. 시뮬레이션을 통한 정책 시나리오별 효과 예측",
+        "5. 최적의 종합 정책 로드맵 제안"
+      ]
+    },
+    {
+      "id": "template_smartfarm",
+      "title": "[남원·일자리] 임대형 스마트팜 최적 추진계획 방안 AI 정책 보고서",
+      "structure": [
+        "1. 청년 일자리·소득 현안 및 임대형 스마트팜 사업 개요",
+        "2. SHAP 요인분석: 단지 규모·투자 대비 소득 등 기여도",
+        "3. 작물 과부족·판매시점·입지 문제 유형 진단 결과",
+        "4. 강화학습 시뮬레이션 기반 최적 품종·생산규모·투자 추진계획"
+      ]
+    },
+    {
+      "id": "template_settlement",
+      "title": "[신안·주거] 정주여건(임대주택·신재생) 최적 추진계획 방안 AI 정책 보고서",
+      "structure": [
+        "1. 주거환경 현안 및 정주여건 지원사업 개요",
+        "2. SHAP 요인분석: 임대주택 수·운영 예산 등 기여도",
+        "3. 임대주택 과부족·활용도·위치 문제 유형 진단 결과",
+        "4. 강화학습 시뮬레이션 기반 시설별 최적 추진계획"
+      ]
+    },
+    {
+      "id": "template_youth_welfare",
+      "title": "[청년] 청년인구 유출 방지를 위한 복지·주거 최적 재정 분배 전략 기획서",
+      "structure": [
+        "1. 청년 인구 이탈 현황 및 배경 요인",
+        "2. SHAP 특성 기여도 분석: 청년 복지 예산 vs 주택 공급 기여도 비교",
+        "3. 3대 정책(복지/산업/주거) 가중치 연계 시뮬레이션 결과",
+        "4. 연차별 청년 거주 정착 활성화 예산 배정 계획안"
+      ]
+    },
+    {
+      "id": "template_task_order",
+      "title": "[과업] 인구 정책 수행 과업 지시서 자동 요약",
+      "structure": [
+        "1. 과업 개요 (과업명·목적·기간·범위·과업비)",
+        "2. 세부 내용 (분석 대상지·분석 내용·요구 데이터·정책 시사점)",
+        "3. 과업 수행 지침 (보고 사항·성과 기준·납품 목록·준수 사항)"
+      ]
+    },
+    {
+      "id": "template_vital_population",
+      "title": "[생활인구] 생활인구 현황 분석 보고서",
+      "structure": [
+        "1. 생활인구 구성 (성별·연령·외국인)",
+        "2. 방문/숙박 패턴 및 전년·전월 대비 방문율",
+        "3. 생활인구 유입 전략 인사이트"
+      ]
+    }
+  ],
+  "population_change": {
+    "years": ["2021", "2022", "2023", "2024", "2025"],
+    "birth_rate": [0.92, 0.88, 0.85, 0.82, 0.79],
+    "death_rate": [1.31, 1.36, 1.41, 1.45, 1.52],
+    "net_migration": [-820, -910, -1040, -1180, -1320]
+  },
+  "vital_population": {
+    "gender": { "male": 48.2, "female": 51.8 },
+    "age_group": { "10대이하": 9.4, "20-30대": 18.7, "40-50대": 27.1, "60대이상": 44.8 },
+    "foreigner_ratio": 6.3,
+    "visit": { "day": 71.5, "overnight": 28.5 },
+    "yoy_visit_rate": 4.7,
+    "mom_visit_rate": -1.8
+  }
+}
